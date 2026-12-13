@@ -1,6 +1,6 @@
 [project]
 name = "knowledgepilot-ai"
-version = "0.4.0"
+version = "0.5.0"
 description = "Intelligent Document Understanding & Research Assistant"
 requires-python = ">=3.11"
 

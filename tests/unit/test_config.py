@@ -5,7 +5,7 @@ from knowledgepilot.config import Settings, get_settings
 
 
 def test_defaults_match_phase1_design(monkeypatch):
-    for var in ("KP_CHUNK_SIZE", "KP_CHUNK_OVERLAP", "KP_TOP_K"):
+    for var in ("KP_CHUNK_SIZE", "KP_CHUNK_OVERLAP", "KP_TOP_K", "KP_EMBEDDING_MODEL"):
         monkeypatch.delenv(var, raising=False)
     s = Settings(_env_file=None)
     assert s.chunk_size == 800

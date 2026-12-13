@@ -17,6 +17,7 @@ import pymupdf
 
 from knowledgepilot.config import Settings
 from knowledgepilot.db import transaction
+from knowledgepilot.services.indexing import prune_embedding_cache
 from knowledgepilot.utils.hashing import sha256_bytes
 from knowledgepilot.utils.validation import decode_text, sanitize_display_name, validate_upload
 
@@ -339,6 +340,7 @@ class DocumentService:
             self.conn.execute(
                 "INSERT INTO events (type, document_id) VALUES ('delete', ?)", (doc_id,)
             )
+        prune_embedding_cache(self.conn)
         self.file_path(doc).unlink(missing_ok=True)
         log.info("document deleted id=%s", doc_id)
         return True

@@ -7,12 +7,13 @@ KnowledgePilot AI lets you upload PDF, DOCX and TXT documents, ask questions in 
 language, and get answers that cite the exact document and page they came from. When your
 documents do not contain the answer, it says so instead of guessing.
 
-> **Status: Phase 4 of 15 (text extraction and processing).** Uploaded files are read page
-> by page, cleaned and split into page-aware passages in the background, with live status
-> in the Library. Embeddings and search arrive in Phase 5. Pages for later phases show a
-> clear "arrives in Phase N" notice; nothing is simulated.
+> **Status: Phase 5 of 15 (embeddings and vector database).** Uploaded files are read,
+> split into page-aware passages and indexed for search in the background, all on your own
+> computer. The Library has a "Check the search index" box that shows which passages are
+> closest in meaning to a question. Answers with citations arrive in Phase 7. Pages for
+> later phases show a clear "arrives in Phase N" notice; nothing is simulated.
 
-![Library](docs/screenshots/phase4-library.png)
+![Library](docs/screenshots/phase5-library.png)
 
 ## Features so far
 
@@ -32,6 +33,15 @@ documents do not contain the answer, it says so instead of guessing.
   and footers (such as "Page 3 of 10") removed.
 - **Page-aware chunking**: passages of up to 800 characters with 150 overlap (configurable),
   split at paragraph, then sentence, then word boundaries, never crossing a page.
+- **Local embeddings**: each passage is converted to a 384-number vector by
+  `BAAI/bge-small-en-v1.5` on the CPU (downloaded once, about 130 MB). Nothing leaves your
+  computer for this step.
+- **Vector database**: vectors are stored in a local ChromaDB folder with the document,
+  collection and page of each passage, so search can be limited to chosen documents.
+- **Embedding cache**: passages that were already embedded are reused, so reprocessing
+  is fast. Deleting a document removes its vectors and unused cache entries.
+- **Model changes are safe**: documents indexed with a different model are re-indexed
+  automatically.
 - **Background processing** with live progress, scanned-PDF and empty-document detection,
   recovery of interrupted jobs, and one-click reprocessing.
 
@@ -64,7 +74,9 @@ copy .env.example .env      # then open .env and add your GEMINI_API_KEY
 streamlit run app.py
 ```
 
-Run the tests with `pytest` and the linter with `ruff check .`.
+Run the tests with `pytest` and the linter with `ruff check .`. Tests use an offline
+word-hashing embedder, so they never download the model. To check the real embedding
+model on your computer, run `python scripts/check_embeddings.py`.
 
 ## Project structure
 

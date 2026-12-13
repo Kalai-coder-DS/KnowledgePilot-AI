@@ -10,7 +10,7 @@ from knowledgepilot.ui.components import (
     explainer,
     format_size,
 )
-from knowledgepilot.ui.state import documents, ingestion, worker
+from knowledgepilot.ui.state import documents, ingestion, retrieval, worker
 
 st.title("Library")
 explainer(
@@ -19,9 +19,9 @@ explainer(
     "you no longer need.",
     how="Search by name or title, filter by type, status or collection, then use the buttons "
     "on a card to view, reprocess or delete it.",
-    results="'Queued' and 'Extracting text' mean the file is being read. 'Text ready' means "
-    "its text was split into passages you can inspect with View; it becomes searchable once "
-    "indexing is added in Phase 5. 'Failed' shows the reason.",
+    results="'Queued', 'Extracting text' and 'Indexing for search' mean the file is still being "
+    "prepared. 'Indexed' means its passages are searchable. 'Failed' shows the reason, and "
+    "Redo tries again.",
     advanced="Each passage is about 800 characters with 150 characters of overlap with the "
     "previous one, and never crosses a page boundary, so every passage has an exact page "
     "number for citations. DOCX and TXT files have no printed pages, so they are divided into "
@@ -35,7 +35,7 @@ def plural(n: int, word: str) -> str:
     return f"{n:,} {word}" + ("" if n == 1 else "s")
 
 
-WORKING = {"uploaded", "extracting", "chunking", "embedding"}
+WORKING = {"uploaded", "extracting", "chunking", "processed", "embedding"}
 
 
 @st.dialog("Document", width="large")
@@ -171,7 +171,9 @@ def grid() -> None:
                 f"Uploaded {doc.uploaded_at[:16]} UTC",
                 f"{format_size(doc.size_bytes)} · {pages}",
             ]
-            if doc.status in ("processed", "indexed"):
+            if doc.status == "indexed":
+                meta.append(f"{plural(doc.chunk_count, 'passage')} indexed for search")
+            elif doc.status == "processed":
                 meta.append(
                     f"{plural(doc.chunk_count, 'passage')} · {plural(doc.word_count or 0, 'word')}"
                 )
@@ -215,5 +217,30 @@ def grid() -> None:
             ):
                 confirm_delete(doc)
 
+
+with st.expander("Check the search index", icon=":material/manage_search:"):
+    st.caption(
+        "Type a question to see which passages the index finds closest in meaning. "
+        "This is the retrieval step that answers will be built on in later phases."
+    )
+    q = st.text_input(
+        "Test question", placeholder="e.g. How many days of annual leave?", key="kp_index_check"
+    )
+    if q.strip():
+        try:
+            with st.spinner("Searching..."):
+                hits = retrieval().search(q, k=3)
+        except Exception:
+            hits = None
+            st.error("The search index could not be queried. Check that documents are indexed.")
+        if hits == []:
+            st.info("No indexed passages yet. Upload documents and wait until they show Indexed.")
+        for h in hits or []:
+            st.markdown(
+                f'<div class="kp-passage-meta">{escape(h.document_label)} · '
+                f"{h.page_word.title()} {h.page} · similarity {h.similarity:.2f}</div>"
+                f'<div class="kp-passage">{escape(h.text[:600])}</div>',
+                unsafe_allow_html=True,
+            )
 
 grid()

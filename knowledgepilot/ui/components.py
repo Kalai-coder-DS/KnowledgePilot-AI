@@ -66,7 +66,7 @@ STATUS_LABELS = {
     "extracting": ("Extracting text", "warn"),
     "chunking": ("Splitting into passages", "warn"),
     "processed": ("Text ready", "info"),
-    "embedding": ("Indexing", "warn"),
+    "embedding": ("Indexing for search", "warn"),
     "indexed": ("Indexed", "ok"),
     "failed": ("Failed", "err"),
 }

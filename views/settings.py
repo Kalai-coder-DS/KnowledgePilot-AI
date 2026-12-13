@@ -1,7 +1,7 @@
 import streamlit as st
 
 from knowledgepilot.ui.components import explainer
-from knowledgepilot.ui.state import settings
+from knowledgepilot.ui.state import db, settings, vector_store
 
 st.title("Settings")
 explainer(
@@ -47,6 +47,29 @@ st.table(
             s.embedding_model,
         ],
     }
+)
+
+st.subheader("Search index")
+st.caption(
+    "Passages are converted into vectors (lists of numbers that describe meaning) by a model "
+    "that runs on this computer. The vectors are stored in a local ChromaDB database."
+)
+i1, i2, i3 = st.columns(3)
+try:
+    vectors = vector_store().count()
+except Exception:
+    vectors = None
+cached = (
+    db()
+    .execute("SELECT COUNT(*) FROM embedding_cache WHERE model = ?", (s.embedding_model,))
+    .fetchone()[0]
+)
+i1.metric("Embedding model", s.embedding_model.split("/")[-1])
+i2.metric("Vectors stored", "Unavailable" if vectors is None else f"{vectors:,}")
+i3.metric(
+    "Cached embeddings",
+    f"{cached:,}",
+    help="Re-used when a document is reprocessed, so unchanged passages are not embedded again.",
 )
 
 st.subheader("Limits")

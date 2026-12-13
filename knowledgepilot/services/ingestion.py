@@ -19,6 +19,7 @@ from knowledgepilot.adapters.chunker import SPLITTER_VERSION, chunk_pages
 from knowledgepilot.adapters.extractors import ExtractionError, extract
 from knowledgepilot.config import Settings
 from knowledgepilot.db import transaction
+from knowledgepilot.services.indexing import IndexingService
 from knowledgepilot.utils.cleaning import clean_pages
 
 log = logging.getLogger("knowledgepilot.ingestion")
@@ -45,10 +46,13 @@ class IngestionService:
         conn: sqlite3.Connection,
         settings: Settings,
         vector_cleanup: Callable[[str], None] | None = None,
+        indexer: IndexingService | None = None,
     ) -> None:
         self.conn = conn
         self.settings = settings
         self.vector_cleanup = vector_cleanup
+        # When set, documents are embedded and indexed right after processing (Phase 5).
+        self.indexer = indexer
 
     # ---------- status helpers ----------
 
@@ -86,14 +90,21 @@ class IngestionService:
         return [r["id"] for r in rows]
 
     def recover_interrupted(self) -> int:
-        """Mark documents left mid-processing (e.g. the app was closed) as failed."""
+        """Handle documents left mid-processing (e.g. the app was closed).
+
+        Extraction is redone from scratch, so those documents are marked failed with a
+        Reprocess hint. Indexing can safely resume, so those go back to 'processed'.
+        """
         with transaction(self.conn):
             cur = self.conn.execute(
                 "UPDATE documents SET status='failed', progress=0, error_code='INTERRUPTED',"
-                " error_message='Processing was interrupted. Use Reprocess to try again.'"
-                " WHERE status IN ('extracting', 'chunking', 'embedding')"
+                " error_message='Processing was interrupted. Use Redo to try again.'"
+                " WHERE status IN ('extracting', 'chunking')"
             )
-        return cur.rowcount
+            resumed = self.conn.execute(
+                "UPDATE documents SET status='processed', progress=0.7 WHERE status = 'embedding'"
+            )
+        return cur.rowcount + resumed.rowcount
 
     def reset_for_reprocess(self, doc_id: str) -> None:
         """Clear a document's derived data and queue it again."""
@@ -251,6 +262,8 @@ class IngestionService:
             len(chunks),
             duration,
         )
+        if self.indexer is not None:
+            self.indexer.index_document(doc_id)
         return ProcessResult(doc_id, True, len(result.pages), len(chunks), duration_ms=duration)
 
     def process_pending(self) -> list[ProcessResult]:

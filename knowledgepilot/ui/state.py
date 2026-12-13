@@ -29,22 +29,50 @@ def db() -> sqlite3.Connection:
     return _connection(str(s.db_path))
 
 
+@st.cache_resource(show_spinner=False)
+def _embedder(model_name: str):
+    """Created once per process; the model itself loads lazily on first use."""
+    from knowledgepilot.adapters.embedder import create_embedder
+
+    return create_embedder(model_name)
+
+
+def embedder():
+    return _embedder(get_settings().embedding_model)
+
+
+def vector_store():
+    from knowledgepilot.adapters.vector_store import ChromaVectorStore
+
+    s = get_settings()
+    return ChromaVectorStore(s.chroma_dir, s.embedding_model)
+
+
 def documents():
-    """Document service bound to the shared connection."""
+    """Document service bound to the shared connection. Deletes also remove vectors."""
     from knowledgepilot.services.documents import DocumentService
 
-    return DocumentService(db(), get_settings())
+    return DocumentService(db(), get_settings(), vector_cleanup=vector_store().delete_document)
+
+
+def retrieval():
+    from knowledgepilot.services.retrieval import RetrievalService
+
+    return RetrievalService(db(), embedder(), vector_store())
 
 
 @st.cache_resource(show_spinner=False)
 def _worker(db_path: str):
     """One background worker per app process. Recovers interrupted jobs on start."""
+    from knowledgepilot.services.indexing import IndexingService
     from knowledgepilot.services.ingestion import IngestionService
     from knowledgepilot.services.worker import ProcessingWorker
 
     s = get_settings()
-    IngestionService(_connection(db_path), s).recover_interrupted()
-    worker = ProcessingWorker(s)
+    conn = _connection(db_path)
+    IngestionService(conn, s).recover_interrupted()
+    IndexingService(conn, embedder(), vector_store()).mark_stale_models()
+    worker = ProcessingWorker(s, embedder())
     worker.notify()  # pick up anything still queued from a previous run
     return worker
 
@@ -57,4 +85,4 @@ def worker():
 def ingestion():
     from knowledgepilot.services.ingestion import IngestionService
 
-    return IngestionService(db(), get_settings())
+    return IngestionService(db(), get_settings(), vector_cleanup=vector_store().delete_document)
