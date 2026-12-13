@@ -59,3 +59,41 @@ def coming_in_phase(phase: int, feature: str) -> None:
         "This page is part of the planned layout. It is not active yet, "
         "so nothing here is simulated.",
     )
+
+
+STATUS_LABELS = {
+    "uploaded": ("Waiting for processing", "warn"),
+    "extracting": ("Extracting text", "warn"),
+    "chunking": ("Splitting into passages", "warn"),
+    "embedding": ("Indexing", "warn"),
+    "indexed": ("Indexed", "ok"),
+    "failed": ("Failed", "err"),
+}
+
+
+def status_chip_html(status: str) -> str:
+    label, kind = STATUS_LABELS.get(status, (status, ""))
+    return f'<span class="kp-chip {kind}">{escape(label)}</span>'
+
+
+def format_size(size_bytes: int) -> str:
+    size = float(size_bytes)
+    for unit in ("bytes", "KB", "MB", "GB"):
+        if size < 1024 or unit == "GB":
+            return f"{int(size)} {unit}" if unit == "bytes" else f"{size:.1f} {unit}"
+        size /= 1024
+    return f"{size_bytes} bytes"
+
+
+def doc_card_html(
+    title: str, file_type: str, status: str, meta_lines: list[str], error: str | None = None
+) -> str:
+    meta = "".join(f'<div class="kp-doc-meta">{escape(line)}</div>' for line in meta_lines)
+    err = f'<div class="kp-doc-error">{escape(error)}</div>' if error else ""
+    return (
+        '<div class="kp-doc">'
+        f'<div class="kp-doc-top"><span class="kp-doc-type">{escape(file_type.upper())}</span>'
+        f"{status_chip_html(status)}</div>"
+        f'<div class="kp-doc-title" title="{escape(title)}">{escape(title)}</div>'
+        f"{meta}{err}</div>"
+    )

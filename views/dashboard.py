@@ -34,4 +34,4 @@ if stats.total_documents == 0:
         "Your workspace is empty",
         "Upload your first PDF, DOCX or TXT file and this dashboard will start to fill in.",
     )
-    st.page_link("pages/upload.py", label="Go to Upload", icon=":material/upload_file:")
+    st.page_link("views/upload.py", label="Go to Upload", icon=":material/upload_file:")

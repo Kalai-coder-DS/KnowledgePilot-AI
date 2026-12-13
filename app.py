@@ -28,21 +28,21 @@ apply_theme()
 pages = {
     "Workspace": [
         st.Page(
-            "pages/dashboard.py", title="Dashboard", icon=":material/space_dashboard:", default=True
+            "views/dashboard.py", title="Dashboard", icon=":material/space_dashboard:", default=True
         ),
-        st.Page("pages/upload.py", title="Upload", icon=":material/upload_file:"),
-        st.Page("pages/library.py", title="Library", icon=":material/folder_open:"),
+        st.Page("views/upload.py", title="Upload", icon=":material/upload_file:"),
+        st.Page("views/library.py", title="Library", icon=":material/folder_open:"),
     ],
     "Intelligence": [
-        st.Page("pages/ask.py", title="Ask", icon=":material/forum:"),
-        st.Page("pages/search.py", title="Search", icon=":material/manage_search:"),
-        st.Page("pages/compare.py", title="Compare", icon=":material/compare:"),
-        st.Page("pages/summaries.py", title="Summaries", icon=":material/summarize:"),
-        st.Page("pages/reports.py", title="Reports", icon=":material/description:"),
+        st.Page("views/ask.py", title="Ask", icon=":material/forum:"),
+        st.Page("views/search.py", title="Search", icon=":material/manage_search:"),
+        st.Page("views/compare.py", title="Compare", icon=":material/compare:"),
+        st.Page("views/summaries.py", title="Summaries", icon=":material/summarize:"),
+        st.Page("views/reports.py", title="Reports", icon=":material/description:"),
     ],
     "Help": [
-        st.Page("pages/learn.py", title="Learn", icon=":material/school:"),
-        st.Page("pages/settings.py", title="Settings", icon=":material/settings:"),
+        st.Page("views/learn.py", title="Learn", icon=":material/school:"),
+        st.Page("views/settings.py", title="Settings", icon=":material/settings:"),
     ],
 }
 

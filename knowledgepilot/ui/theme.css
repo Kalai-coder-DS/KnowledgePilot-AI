@@ -82,3 +82,32 @@ div[data-testid="stExpander"] {
   border: 1px solid var(--kp-border);
   border-radius: 14px;
 }
+
+/* Bordered containers become glass cards */
+div[data-testid="stVerticalBlockBorderWrapper"]:has(> div > div .kp-doc),
+div[data-testid="stVerticalBlockBorderWrapper"] {
+  border-radius: 14px;
+}
+div[data-testid="stVerticalBlockBorderWrapper"] {
+  background: var(--kp-panel);
+  border-color: var(--kp-border) !important;
+}
+
+/* Document cards */
+.kp-doc-top   { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.kp-doc-type  { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; color: var(--kp-accent); }
+.kp-doc-title {
+  font-size: 1.02rem; font-weight: 600; color: var(--kp-text); margin-bottom: 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kp-doc-meta  { font-size: 0.85rem; color: var(--kp-text-2); line-height: 1.6; }
+.kp-doc-error { font-size: 0.85rem; color: var(--kp-danger); margin-top: 6px; }
+
+/* Upload results */
+.kp-result { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--kp-border);
+  background: var(--kp-panel); margin-bottom: 8px; }
+.kp-result b { color: var(--kp-text); }
+.kp-result span { color: var(--kp-text-2); font-size: 0.9rem; }
+.kp-result.added     { border-left: 3px solid var(--kp-success); }
+.kp-result.duplicate { border-left: 3px solid var(--kp-warning); }
+.kp-result.rejected  { border-left: 3px solid var(--kp-danger); }

@@ -27,3 +27,10 @@ def db() -> sqlite3.Connection:
     s.ensure_dirs()
     setup_logging(s.log_level)
     return _connection(str(s.db_path))
+
+
+def documents():
+    """Document service bound to the shared connection."""
+    from knowledgepilot.services.documents import DocumentService
+
+    return DocumentService(db(), get_settings())

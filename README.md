@@ -7,11 +7,24 @@ KnowledgePilot AI lets you upload PDF, DOCX and TXT documents, ask questions in 
 language, and get answers that cite the exact document and page they came from. When your
 documents do not contain the answer, it says so instead of guessing.
 
-> **Status: Phase 2 of 15 (project foundation).** The app shell, theme, configuration,
-> database schema and tests are in place. Document upload arrives in Phase 3.
-> Pages for later phases show a clear "arrives in Phase N" notice; nothing is simulated.
+> **Status: Phase 3 of 15 (document upload and management).** You can upload PDF, DOCX
+> and TXT files, see them in the Library, preview them and delete them. Text extraction
+> and indexing arrive in Phase 4. Pages for later phases show a clear "arrives in Phase N"
+> notice; nothing is simulated.
 
-![Dashboard (dark theme)](docs/screenshots/phase2-dashboard-dark.png)
+![Library](docs/screenshots/phase3-library.png)
+
+## Features so far
+
+- **Upload** several files at once, optionally into a named collection.
+- **Validation** checks each file's real contents, not just its name: wrong or spoofed
+  types, empty files, oversized files, damaged or password-protected PDFs, and DOCX
+  zip bombs are rejected with a clear reason.
+- **Duplicate detection** by SHA-256 fingerprint, so the same content is never stored twice.
+- **Safe storage**: files are saved as `data/uploads/<sha256>.<ext>` through an atomic write;
+  the uploaded filename is only shown, never used as a path.
+- **Library** with search, filters (type, status, collection), sorting, document cards,
+  page-by-page PDF preview, text preview for DOCX/TXT, and delete with confirmation.
 
 ## How it works
 
@@ -48,7 +61,7 @@ Run the tests with `pytest` and the linter with `ruff check .`.
 
 ```
 app.py                  Entry point and navigation
-pages/                  One file per page (UI only)
+views/                  One file per page (UI only)
 knowledgepilot/
   config.py             Typed settings from .env
   db.py                 SQLite connection and migrations
