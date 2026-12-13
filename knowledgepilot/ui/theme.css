@@ -1,0 +1,84 @@
+/* KnowledgePilot AI theme. Colours come from CSS variables set in theme.py. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+html, body, [class*="css"], .stMarkdown, .stText, button, input, textarea {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+.stApp {
+  background: radial-gradient(1200px 600px at 0% 0%, var(--kp-bg-glow) 0%, var(--kp-bg) 60%);
+  color: var(--kp-text);
+}
+
+/* Sidebar as a slim glass rail */
+section[data-testid="stSidebar"] {
+  background: var(--kp-panel);
+  backdrop-filter: blur(12px);
+  border-right: 1px solid var(--kp-border);
+}
+
+/* Glass cards */
+.kp-card {
+  background: var(--kp-panel);
+  border: 1px solid var(--kp-border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  height: 100%;
+}
+.kp-card h4 { margin: 0 0 6px 0; font-size: 1rem; font-weight: 600; color: var(--kp-text); }
+.kp-card p  { margin: 0; color: var(--kp-text-2); font-size: 0.92rem; line-height: 1.5; }
+
+/* KPI tiles */
+.kp-kpi-value {
+  font-size: 2.5rem; font-weight: 300; line-height: 1.1;
+  color: var(--kp-accent);
+  font-variant-numeric: tabular-nums;
+}
+.kp-kpi-label { color: var(--kp-text-2); font-size: 0.9rem; margin-top: 4px; }
+
+/* Hero header */
+.kp-hero-sub { color: var(--kp-text-2); margin: -8px 0 16px 0; font-size: 1.05rem; }
+.kp-accent     { color: var(--kp-accent); }
+
+/* Status chips */
+.kp-chip {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 500; border: 1px solid var(--kp-border);
+  color: var(--kp-text-2);
+}
+.kp-chip.ok   { color: var(--kp-success); border-color: var(--kp-success); }
+.kp-chip.warn { color: var(--kp-warning); border-color: var(--kp-warning); }
+.kp-chip.err  { color: var(--kp-danger);  border-color: var(--kp-danger); }
+
+/* Empty state */
+.kp-empty {
+  text-align: center; padding: 40px 24px;
+  border: 1px dashed var(--kp-border); border-radius: 14px;
+  background: var(--kp-panel);
+}
+.kp-empty h3 { margin: 0 0 6px 0; font-weight: 600; color: var(--kp-text); }
+.kp-empty p  { margin: 0; color: var(--kp-text-2); }
+
+/* Primary buttons get the one glow in the app */
+.stButton > button[kind="primary"] {
+  background: var(--kp-accent); color: var(--kp-on-accent);
+  border: none; border-radius: 10px; font-weight: 600;
+  box-shadow: 0 0 18px var(--kp-accent-glow);
+}
+.stButton > button { border-radius: 10px; }
+
+/* Inputs */
+.stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] > div {
+  background: var(--kp-panel) !important;
+  border-radius: 10px !important;
+}
+
+/* Expanders as glass panels */
+div[data-testid="stExpander"] {
+  background: var(--kp-panel);
+  border: 1px solid var(--kp-border);
+  border-radius: 14px;
+}

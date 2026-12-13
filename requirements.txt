@@ -1,0 +1,28 @@
+# KnowledgePilot AI runtime dependencies (Python 3.11, Windows/macOS/Linux)
+# Install the CPU-only PyTorch build first (much smaller, no GPU needed):
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+# then:
+#   pip install -r requirements.txt
+
+# Interface and configuration
+streamlit==1.68.0
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+plotly==7.2.0
+pandas==3.1.2
+
+# Document processing
+pymupdf==2.2
+python-docx==1.2.0
+charset-normalizer==3.5.3
+
+# Embeddings and vector search (local, CPU)
+sentence-transformers==6.3.0
+chromadb==1.5.9
+
+# LLM provider and resilience
+google-genai==3.9.0
+tenacity==9.1.4
+
+# Report export
+fpdf2==2.9.0

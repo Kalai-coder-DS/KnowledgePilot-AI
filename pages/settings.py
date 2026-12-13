@@ -1,0 +1,63 @@
+import streamlit as st
+
+from knowledgepilot.ui.components import explainer
+from knowledgepilot.ui.state import settings
+
+st.title("Settings")
+explainer(
+    what="Shows how the app is configured.",
+    why="You can confirm which AI provider and limits are in use.",
+    how="Values come from your .env file. Edit that file and restart the app to change them.",
+    results="API keys are never shown, only whether one is set.",
+)
+
+s = settings()
+
+st.subheader("AI provider")
+c1, c2, c3 = st.columns(3)
+c1.metric("Provider", s.llm_provider)
+c2.metric("Model", s.llm_model)
+c3.metric("API key", "Set" if s.llm_key_configured() else "Missing")
+if not s.llm_key_configured():
+    st.info(
+        "No API key found. Copy `.env.example` to `.env` and add your key. "
+        "Questions need a key; uploading and searching do not."
+    )
+
+st.subheader("Retrieval defaults")
+st.caption(
+    "Starting values. They are evaluated in Phase 6 and can be changed here in later phases."
+)
+st.table(
+    {
+        "Setting": [
+            "Chunk size",
+            "Chunk overlap",
+            "Candidates retrieved",
+            "Passages sent (top-K)",
+            "Similarity threshold",
+            "Embedding model",
+        ],
+        "Value": [
+            f"{s.chunk_size} characters",
+            f"{s.chunk_overlap} characters",
+            str(s.retrieval_candidates),
+            str(s.top_k),
+            f"{s.similarity_threshold:.2f}",
+            s.embedding_model,
+        ],
+    }
+)
+
+st.subheader("Limits")
+st.table(
+    {
+        "Limit": ["Max file size", "Max pages per file", "Max documents", "Max files per upload"],
+        "Value": [
+            f"{s.max_file_mb} MB",
+            str(s.max_pages),
+            str(s.max_documents),
+            str(s.max_files_per_upload),
+        ],
+    }
+)
