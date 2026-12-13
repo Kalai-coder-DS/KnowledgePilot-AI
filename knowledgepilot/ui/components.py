@@ -62,9 +62,10 @@ def coming_in_phase(phase: int, feature: str) -> None:
 
 
 STATUS_LABELS = {
-    "uploaded": ("Waiting for processing", "warn"),
+    "uploaded": ("Queued", "warn"),
     "extracting": ("Extracting text", "warn"),
     "chunking": ("Splitting into passages", "warn"),
+    "processed": ("Text ready", "info"),
     "embedding": ("Indexing", "warn"),
     "indexed": ("Indexed", "ok"),
     "failed": ("Failed", "err"),
@@ -86,10 +87,16 @@ def format_size(size_bytes: int) -> str:
 
 
 def doc_card_html(
-    title: str, file_type: str, status: str, meta_lines: list[str], error: str | None = None
+    title: str,
+    file_type: str,
+    status: str,
+    meta_lines: list[str],
+    error: str | None = None,
+    warnings: list[str] | None = None,
 ) -> str:
     meta = "".join(f'<div class="kp-doc-meta">{escape(line)}</div>' for line in meta_lines)
     err = f'<div class="kp-doc-error">{escape(error)}</div>' if error else ""
+    err += "".join(f'<div class="kp-doc-warn">{escape(w)}</div>' for w in warnings or [])
     return (
         '<div class="kp-doc">'
         f'<div class="kp-doc-top"><span class="kp-doc-type">{escape(file_type.upper())}</span>'

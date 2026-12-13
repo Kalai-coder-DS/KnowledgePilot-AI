@@ -52,6 +52,7 @@ section[data-testid="stSidebar"] {
 .kp-chip.ok   { color: var(--kp-success); border-color: var(--kp-success); }
 .kp-chip.warn { color: var(--kp-warning); border-color: var(--kp-warning); }
 .kp-chip.err  { color: var(--kp-danger);  border-color: var(--kp-danger); }
+.kp-chip.info { color: var(--kp-accent);  border-color: var(--kp-accent); }
 
 /* Empty state */
 .kp-empty {
@@ -111,3 +112,9 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 .kp-result.added     { border-left: 3px solid var(--kp-success); }
 .kp-result.duplicate { border-left: 3px solid var(--kp-warning); }
 .kp-result.rejected  { border-left: 3px solid var(--kp-danger); }
+
+.kp-doc-warn { font-size: 0.82rem; color: var(--kp-warning); margin-top: 6px; }
+.kp-passage { border-left: 3px solid var(--kp-accent); padding: 8px 12px; margin: 8px 0 14px 0;
+  background: var(--kp-panel); border-radius: 0 10px 10px 0; color: var(--kp-text);
+  white-space: pre-wrap; font-size: 0.92rem; line-height: 1.55; }
+.kp-passage-meta { font-size: 0.8rem; color: var(--kp-text-2); }

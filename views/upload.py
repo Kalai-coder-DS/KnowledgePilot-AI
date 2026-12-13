@@ -3,7 +3,7 @@ from html import escape
 import streamlit as st
 
 from knowledgepilot.ui.components import explainer
-from knowledgepilot.ui.state import documents, settings
+from knowledgepilot.ui.state import documents, settings, worker
 
 st.title("Upload")
 explainer(
@@ -67,6 +67,8 @@ if st.button("Add to library", type="primary", disabled=not files):
             bar.progress(i / len(files), text=f"Checking {i} of {len(files)}")
             outcomes.append(svc.add_upload(f.name, f.getvalue(), collection_id))
         bar.empty()
+        if any(o.result == "added" for o in outcomes):
+            worker().notify()  # start extracting text in the background
         st.session_state.kp_upload_outcomes = outcomes
         st.session_state.kp_uploader_key += 1
         st.rerun()
@@ -85,7 +87,7 @@ if outcomes:
         )
     if added:
         st.info(
-            "Added files are stored and listed in your Library with the status "
-            "'Waiting for processing'. Text extraction and indexing are built in Phase 4."
+            "Added files are now being processed in the background: the text is read page by "
+            "page and split into passages. You can follow the progress in the Library."
         )
         st.page_link("views/library.py", label="Open Library", icon=":material/folder_open:")

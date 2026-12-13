@@ -7,12 +7,12 @@ KnowledgePilot AI lets you upload PDF, DOCX and TXT documents, ask questions in 
 language, and get answers that cite the exact document and page they came from. When your
 documents do not contain the answer, it says so instead of guessing.
 
-> **Status: Phase 3 of 15 (document upload and management).** You can upload PDF, DOCX
-> and TXT files, see them in the Library, preview them and delete them. Text extraction
-> and indexing arrive in Phase 4. Pages for later phases show a clear "arrives in Phase N"
-> notice; nothing is simulated.
+> **Status: Phase 4 of 15 (text extraction and processing).** Uploaded files are read page
+> by page, cleaned and split into page-aware passages in the background, with live status
+> in the Library. Embeddings and search arrive in Phase 5. Pages for later phases show a
+> clear "arrives in Phase N" notice; nothing is simulated.
 
-![Library](docs/screenshots/phase3-library.png)
+![Library](docs/screenshots/phase4-library.png)
 
 ## Features so far
 
@@ -25,6 +25,15 @@ documents do not contain the answer, it says so instead of guessing.
   the uploaded filename is only shown, never used as a path.
 - **Library** with search, filters (type, status, collection), sorting, document cards,
   page-by-page PDF preview, text preview for DOCX/TXT, and delete with confirmation.
+- **Text extraction** per page (PyMuPDF for PDF, python-docx for DOCX including tables and
+  headings, encoding detection for TXT). DOCX and TXT are split into ~3,000-character
+  sections because they have no printed pages.
+- **Cleaning**: Unicode normalisation, hyphenated line breaks re-joined, repeated headers
+  and footers (such as "Page 3 of 10") removed.
+- **Page-aware chunking**: passages of up to 800 characters with 150 overlap (configurable),
+  split at paragraph, then sentence, then word boundaries, never crossing a page.
+- **Background processing** with live progress, scanned-PDF and empty-document detection,
+  recovery of interrupted jobs, and one-click reprocessing.
 
 ## How it works
 

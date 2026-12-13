@@ -8,7 +8,7 @@ from __future__ import annotations
 import streamlit as st
 
 from knowledgepilot import APP_NAME
-from knowledgepilot.ui.state import db, settings
+from knowledgepilot.ui.state import db, settings, worker
 from knowledgepilot.ui.theme import THEME_KEY, apply_theme
 
 st.set_page_config(
@@ -20,6 +20,7 @@ st.set_page_config(
 
 # Initialise storage once per session (creates data/ and runs migrations).
 db()
+worker()  # background processing; also recovers interrupted jobs
 
 if THEME_KEY not in st.session_state:
     st.session_state[THEME_KEY] = "dark"

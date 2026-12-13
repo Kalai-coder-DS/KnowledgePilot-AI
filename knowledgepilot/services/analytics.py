@@ -14,6 +14,7 @@ class WorkspaceStats:
     total_documents: int
     indexed_documents: int
     failed_documents: int
+    processed_documents: int
     total_pages: int
     indexed_chunks: int
     questions_asked: int
@@ -25,7 +26,9 @@ def workspace_stats(conn: sqlite3.Connection) -> WorkspaceStats:
         SELECT COUNT(*)                                        AS total,
                COALESCE(SUM(status = 'indexed'), 0)            AS indexed,
                COALESCE(SUM(status = 'failed'), 0)             AS failed,
-               COALESCE(SUM(CASE WHEN status = 'indexed' THEN page_count END), 0) AS pages,
+               COALESCE(SUM(CASE WHEN status IN ('processed', 'indexed')
+                                 THEN page_count END), 0) AS pages,
+               COALESCE(SUM(status = 'processed'), 0)          AS processed,
                COALESCE(SUM(CASE WHEN status = 'indexed' THEN chunk_count END), 0) AS chunks
         FROM documents
         """
@@ -35,6 +38,7 @@ def workspace_stats(conn: sqlite3.Connection) -> WorkspaceStats:
         total_documents=int(doc["total"]),
         indexed_documents=int(doc["indexed"]),
         failed_documents=int(doc["failed"]),
+        processed_documents=int(doc["processed"]),
         total_pages=int(doc["pages"]),
         indexed_chunks=int(doc["chunks"]),
         questions_asked=int(questions),

@@ -34,3 +34,27 @@ def documents():
     from knowledgepilot.services.documents import DocumentService
 
     return DocumentService(db(), get_settings())
+
+
+@st.cache_resource(show_spinner=False)
+def _worker(db_path: str):
+    """One background worker per app process. Recovers interrupted jobs on start."""
+    from knowledgepilot.services.ingestion import IngestionService
+    from knowledgepilot.services.worker import ProcessingWorker
+
+    s = get_settings()
+    IngestionService(_connection(db_path), s).recover_interrupted()
+    worker = ProcessingWorker(s)
+    worker.notify()  # pick up anything still queued from a previous run
+    return worker
+
+
+def worker():
+    db()
+    return _worker(str(get_settings().db_path))
+
+
+def ingestion():
+    from knowledgepilot.services.ingestion import IngestionService
+
+    return IngestionService(db(), get_settings())

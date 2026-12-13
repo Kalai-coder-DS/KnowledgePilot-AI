@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import sqlite3
@@ -44,10 +45,28 @@ class Document:
     collection_name: str | None
     uploaded_at: str
     indexed_at: str | None
+    processed_at: str | None = None
+    word_count: int | None = None
+    logical_pages: bool = False
+    warnings: tuple[str, ...] = ()
 
     @property
     def label(self) -> str:
         return self.title or self.display_name
+
+    @property
+    def page_word(self) -> str:
+        """DOCX and TXT have no printed pages, so their units are called sections."""
+        return "section" if self.logical_pages else "page"
+
+
+@dataclass(frozen=True)
+class StoredChunk:
+    id: str
+    ordinal: int
+    page: int
+    section: str | None
+    text: str
 
 
 @dataclass(frozen=True)
@@ -184,6 +203,10 @@ class DocumentService:
             collection_name=row["collection_name"],
             uploaded_at=row["uploaded_at"],
             indexed_at=row["indexed_at"],
+            processed_at=row["processed_at"],
+            word_count=row["word_count"],
+            logical_pages=bool(row["logical_pages"]),
+            warnings=tuple(json.loads(row["warnings"])) if row["warnings"] else (),
         )
 
     def count(self) -> int:
@@ -254,6 +277,27 @@ class DocumentService:
             self.conn.execute(
                 "UPDATE documents SET collection_id = ? WHERE id = ?", (collection_id, doc_id)
             )
+
+    # ---------- pages and passages ----------
+
+    def list_chunks(self, doc_id: str, page: int | None = None) -> list[StoredChunk]:
+        sql = "SELECT id, ordinal, page_start, section, text FROM chunks WHERE document_id = ?"
+        params: list = [doc_id]
+        if page is not None:
+            sql += " AND page_start = ?"
+            params.append(page)
+        rows = self.conn.execute(sql + " ORDER BY ordinal", params).fetchall()
+        return [
+            StoredChunk(r["id"], r["ordinal"], r["page_start"], r["section"], r["text"])
+            for r in rows
+        ]
+
+    def pages_with_chunks(self, doc_id: str) -> list[int]:
+        rows = self.conn.execute(
+            "SELECT DISTINCT page_start FROM chunks WHERE document_id = ? ORDER BY page_start",
+            (doc_id,),
+        ).fetchall()
+        return [r[0] for r in rows]
 
     # ---------- preview ----------
 
