@@ -7,13 +7,13 @@ KnowledgePilot AI lets you upload PDF, DOCX and TXT documents, ask questions in 
 language, and get answers that cite the exact document and page they came from. When your
 documents do not contain the answer, it says so instead of guessing.
 
-> **Status: Phase 7 of 15 (answers with citations).** Ask questions in plain language
-> and get answers written by Google Gemini from your own documents only, with a citation
-> after each statement that opens the exact page. If your documents do not cover the
-> question, the app says so instead of guessing. Pages for later phases show a clear
-> "arrives in Phase N" notice; nothing is simulated.
+> **Status: Phase 8 of 15 (document comparison).** Ask questions and get answers written
+> by Google Gemini from your own documents only, with a citation after each statement.
+> Compare documents topic by topic, and see every changed sentence between two versions
+> of a document. Pages for later phases show a clear "arrives in Phase N" notice; nothing
+> is simulated.
 
-![Ask](docs/screenshots/phase7-ask.png)
+![Wording changes](docs/screenshots/phase8-wording-changes.png)
 
 ## Features so far
 
@@ -42,6 +42,12 @@ documents do not contain the answer, it says so instead of guessing.
   is fast. Deleting a document removes its vectors and unused cache entries.
 - **Model changes are safe**: documents indexed with a different model are re-indexed
   automatically.
+- **Document comparison** (2 to 4 documents): topic by topic, with passages retrieved
+  from each document separately. Each topic is marked Same, Different details, Conflict,
+  Only some documents or Not covered, and a statement about one document may only cite
+  that document (checked by code). Comparisons are saved and exported as Markdown.
+- **Wording changes** between two versions, without AI: every changed, added and removed
+  sentence with its page, and the changed words highlighted.
 - **Grounded answers** (Ask page): follow-up questions understand the conversation,
   answers stream in as they are written, and every [S#] citation is checked by code
   against the passages that were actually sent. Invented citations are removed and

@@ -166,3 +166,9 @@ def search_hit_html(
         f"{similarity:.2f}</span>{rerank}</span></div>"
         f'<div class="kp-hit-text">{text_html}</div></div>'
     )
+
+
+def md_cited(text: str) -> str:
+    """Model text as Markdown: no LaTeX surprises, and [S#] markers shown as badges."""
+    text = text.replace("$", "\\$")
+    return re.sub(r"\[S(\d+)\]", r" :blue-background[S\1]", text)

@@ -95,3 +95,41 @@ def test_ask_page_without_key_explains_setup(monkeypatch):
     assert not at.exception
     assert any("GEMINI_API_KEY" in w.value for w in at.warning)
     assert at.chat_input[0].disabled
+
+
+def test_compare_page_shows_wording_changes(monkeypatch):
+    from knowledgepilot.adapters.embedder import HashingEmbedder
+    from knowledgepilot.adapters.vector_store import ChromaVectorStore
+    from knowledgepilot.config import get_settings
+    from knowledgepilot.db import init_db
+    from knowledgepilot.services.documents import DocumentService
+    from knowledgepilot.services.indexing import IndexingService
+    from knowledgepilot.services.ingestion import IngestionService
+    from tests.fixtures.factory import make_pdf
+
+    s = get_settings()
+    s.ensure_dirs()
+    conn = init_db(s.db_path)
+    e = HashingEmbedder()
+    store = ChromaVectorStore(s.chroma_dir, e.model_name)
+    docs = DocumentService(conn, s)
+    ing = IngestionService(conn, s, store.delete_document, IndexingService(conn, e, store))
+    ids = []
+    base = "Employees must request leave through the HR portal ten working days in advance. "
+    for name, text in (
+        ("v1.pdf", base + "Leave is 20 days."),
+        ("v2.pdf", base + "Leave is 24 days."),
+    ):
+        ids.append(docs.add_upload(name, make_pdf([text])).document_id)
+        ing.process(ids[-1])
+    conn.close()
+
+    monkeypatch.chdir(ROOT)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    at.switch_page("views/compare.py").run()
+    at.multiselect[0].set_value(ids).run()
+    assert not at.exception
+    at.button_group[0].set_value("Wording changes").run()
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    assert '<del class="kp-del">20</del>' in html and '<ins class="kp-ins">24</ins>' in html

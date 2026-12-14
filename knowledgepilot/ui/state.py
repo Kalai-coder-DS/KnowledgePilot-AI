@@ -93,6 +93,18 @@ def answers():
     return AnswerService(db(), retrieval(), llm(), get_settings())
 
 
+def comparisons():
+    """Comparison service. Works without an AI key for saved results and wording changes."""
+    from knowledgepilot.adapters.llm import LLMError
+    from knowledgepilot.services.comparison import ComparisonService
+
+    try:
+        provider = llm()
+    except LLMError:
+        provider = None
+    return ComparisonService(db(), retrieval(), provider, get_settings())
+
+
 @st.cache_resource(show_spinner=False)
 def _worker(db_path: str):
     """One background worker per app process. Recovers interrupted jobs on start."""

@@ -7,11 +7,28 @@ mistaken for a real answer.
 
 from __future__ import annotations
 
+import json
 import re
+from collections import Counter
 from collections.abc import Iterator
 
 from knowledgepilot.services.prompts import INSUFFICIENT_PHRASE, REWRITE_MARKER
 
+_SKIP = {
+    "document",
+    "documents",
+    "these",
+    "topics",
+    "useful",
+    "compare",
+    "which",
+    "would",
+    "suggest",
+    "discuss",
+    "several",
+    "instructions",
+    "about",
+}
 _SOURCE = re.compile(r"^\[S(\d+)\][^\n]*\n(.*?)(?=^\[S\d+\]|^</sources>)", re.M | re.S)
 
 
@@ -20,6 +37,10 @@ class MockProvider:
     model = "mock-offline"
 
     def generate(self, system: str, prompt: str) -> str:
+        if "suggest comparison topics" in system.lower():
+            return self._topics(prompt)
+        if "## Topic:" in prompt:
+            return self._comparison(prompt)
         if REWRITE_MARKER in prompt:
             question = prompt.rsplit("Follow-up question:", 1)[-1]
             return question.strip().splitlines()[0]
@@ -28,9 +49,44 @@ class MockProvider:
             return INSUFFICIENT_PHRASE
         lines = []
         for marker, text in sources[:2]:
-            sentence = re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0]
-            lines.append(f"{sentence} [S{marker}]")
+            lines.append(f"{self._first_sentence(text)} [S{marker}]")
         return "Answer:\n" + "\n".join(lines) + "\n\nInterpretation:\nNone"
+
+    @staticmethod
+    def _first_sentence(text: str) -> str:
+        parts = re.split(r"(?<=[.!?])\s", " ".join(text.split()))
+        return next((p for p in parts if len(p) >= 25), parts[0])
+
+    def _topics(self, prompt: str) -> str:
+        words = re.findall(r"[a-z]{5,}", prompt.lower())
+        common = [w for w, _ in Counter(words).most_common(12) if w not in _SKIP][:4]
+        return json.dumps([w.title() for w in common])
+
+    def _comparison(self, prompt: str) -> str:
+        topics = []
+        for block in prompt.split("## Topic: ")[1:]:
+            name, _, body = block.partition("\n")
+            per_doc: dict[str, str] = {}
+            for marker, letter, text in re.findall(
+                r"^\[S(\d+)\] Document ([A-D])[^\n]*:\n([^\n]*)", body, re.M
+            ):
+                per_doc.setdefault(letter, f"{self._first_sentence(text)} [S{marker}]")
+            letters = sorted(set(re.findall(r"^(?:\[S\d+\] )?Document ([A-D])", body, re.M)))
+            documents = {x: per_doc.get(x, "Not covered.") for x in letters}
+            status = "different" if len(per_doc) == len(letters) else "partial"
+            if not per_doc:
+                status = "not_found"
+            summary = " ".join(v for v in per_doc.values())
+            topics.append(
+                {
+                    "topic": name.strip(),
+                    "status": status,
+                    "summary": summary,
+                    "documents": documents,
+                }
+            )
+        overview = topics[0]["summary"] if topics else ""
+        return json.dumps({"overview": overview, "topics": topics})
 
     def stream(self, system: str, prompt: str) -> Iterator[str]:
         text = self.generate(system, prompt)

@@ -334,8 +334,13 @@ class DocumentService:
         if self.vector_cleanup is not None:
             self.vector_cleanup(doc_id)
         with transaction(self.conn):
-            # Artifacts store document ids as a JSON array; drop those built only from this doc.
-            self.conn.execute("DELETE FROM artifacts WHERE document_ids = ?", (f'["{doc_id}"]',))
+            # Artifacts (summaries, comparisons) keep copies of document text, so any artifact
+            # that used this document is removed with it. document_ids is a JSON array.
+            self.conn.execute(
+                "DELETE FROM artifacts WHERE EXISTS"
+                " (SELECT 1 FROM json_each(artifacts.document_ids) WHERE value = ?)",
+                (doc_id,),
+            )
             self.conn.execute("DELETE FROM documents WHERE id = ?", (doc_id,))
             self.conn.execute(
                 "INSERT INTO events (type, document_id) VALUES ('delete', ?)", (doc_id,)

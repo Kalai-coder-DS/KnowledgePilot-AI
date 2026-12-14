@@ -135,3 +135,18 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 .kp-evidence { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--kp-border);
   background: var(--kp-panel); color: var(--kp-text-2); font-size: 0.9rem; margin: 6px 0 4px 0; }
 .kp-evidence b { color: var(--kp-text); }
+
+/* Comparison */
+.kp-del { background: rgba(248, 113, 113, 0.18); color: var(--kp-danger); text-decoration: line-through; }
+.kp-ins { background: rgba(52, 211, 153, 0.18); color: var(--kp-success); text-decoration: none; }
+.kp-change { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.kp-change > div { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--kp-border);
+  background: var(--kp-panel); color: var(--kp-text); font-size: 0.92rem; line-height: 1.5; }
+.kp-change .kp-where { display: block; font-size: 0.78rem; color: var(--kp-text-2); margin-bottom: 4px; }
+.kp-matrix { width: 100%; border-collapse: collapse; margin: 6px 0 14px 0; font-size: 0.92rem; }
+.kp-matrix th, .kp-matrix td { padding: 8px 10px; border-bottom: 1px solid var(--kp-border);
+  text-align: left; color: var(--kp-text); }
+.kp-matrix th { color: var(--kp-text-2); font-weight: 500; }
+.kp-letter { display: inline-flex; width: 22px; height: 22px; border-radius: 6px; align-items: center;
+  justify-content: center; font-size: 0.78rem; font-weight: 700; background: var(--kp-teal-deep);
+  color: var(--kp-text); margin-right: 6px; }

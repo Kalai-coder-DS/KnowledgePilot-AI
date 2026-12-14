@@ -10,6 +10,7 @@ from knowledgepilot.ui.components import (
     empty_state,
     explainer,
     highlight_html,
+    md_cited,
     query_terms,
 )
 from knowledgepilot.ui.preview import source_dialog
@@ -129,12 +130,6 @@ with st.expander("Which documents to use", icon=":material/filter_list:"):
 # ---------- rendering ----------
 
 
-def md_safe(text: str) -> str:
-    """Show model text as Markdown without LaTeX surprises; style [S#] markers."""
-    text = text.replace("$", "\\$")
-    return re.sub(r"\[S(\d+)\]", r" :blue-background[S\1]", text)
-
-
 def source_label(c: AnswerCitation) -> str:
     where = f"{c.page_word.title()} {c.page}" if c.page else "page unknown"
     return f"[S{c.marker}] {c.label} · {where} · similarity {c.similarity:.2f}"
@@ -177,10 +172,10 @@ def show_answer(m: Message, question: str) -> None:
                     show_source(c, terms, m.id)
         return
 
-    st.markdown(md_safe(m.content))
+    st.markdown(md_cited(m.content))
     if m.interpretation:
         st.caption("Interpretation · the AI's own reasoning, not quoted from your documents")
-        st.markdown(md_safe(m.interpretation))
+        st.markdown(md_cited(m.interpretation))
     if "citations_removed" in m.flags:
         st.warning(
             "The AI cited a source that was not provided. That citation was removed; "
