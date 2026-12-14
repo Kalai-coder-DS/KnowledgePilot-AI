@@ -80,6 +80,19 @@ def retrieval():
     )
 
 
+def llm():
+    """The configured provider. Raises LLMError (e.g. MISSING_KEY) with a plain message."""
+    from knowledgepilot.adapters.llm import create_provider
+
+    return create_provider(get_settings())
+
+
+def answers():
+    from knowledgepilot.services.answers import AnswerService
+
+    return AnswerService(db(), retrieval(), llm(), get_settings())
+
+
 @st.cache_resource(show_spinner=False)
 def _worker(db_path: str):
     """One background worker per app process. Recovers interrupted jobs on start."""

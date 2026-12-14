@@ -202,7 +202,7 @@ def test_upgrade_from_phase3_database_keeps_documents(tmp_path):
     conn.close()
 
     conn = init_db(db_path)
-    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 3
+    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 4
     assert conn.execute("SELECT status FROM documents WHERE id='d1'").fetchone()[0] == "uploaded"
     conn.execute("UPDATE documents SET status='processed' WHERE id='d1'")  # new status allowed
     with pytest.raises(sqlite3.IntegrityError):  # foreign keys still enforced

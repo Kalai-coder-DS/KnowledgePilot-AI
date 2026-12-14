@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import platform
+import re
 import shutil
 import statistics
 import tempfile
@@ -424,3 +425,187 @@ def evaluate(
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return dataset, results
+
+
+# ---------- answer evaluation (Phase 7) ----------
+
+
+@dataclass
+class AnswerRun:
+    question: Question
+    insufficient: bool
+    cited: list[tuple[str, int]]  # (eval doc id, page) of cited sources
+    flags: tuple[str, ...]
+    answer: str
+    latency_ms: int
+    error: str | None = None
+
+
+def _numbers(text: str) -> set[str]:
+    return set(re.findall(r"\d+(?:\.\d+)?", text))
+
+
+def answer_metrics(runs: list[AnswerRun]) -> dict[str, float | int]:
+    ok = [r for r in runs if r.error is None]
+    ans = [r for r in ok if r.question.answerable]
+    una = [r for r in ok if not r.question.answerable]
+    answered = [r for r in ans if not r.insufficient]
+    out: dict[str, float | int] = {"questions": len(runs), "errors": len(runs) - len(ok)}
+    if una:
+        out["unanswerable_refused"] = sum(r.insufficient for r in una) / len(una)
+    if ans:
+        out["answerable_wrongly_refused"] = sum(r.insufficient for r in ans) / len(ans)
+    if answered:
+        out["valid_citations_only"] = sum(
+            "citations_removed" not in r.flags for r in answered
+        ) / len(answered)
+        out["uncited_answers"] = sum("no_citations" in r.flags for r in answered) / len(answered)
+        out["cites_gold_page"] = sum(
+            any(_matches((d, p, p), g) for d, p in r.cited for g in r.question.gold)
+            for r in answered
+        ) / len(answered)
+        numeric = [r for r in answered if _numbers(r.question.expected)]
+        if numeric:
+            out["expected_numbers_present"] = sum(
+                _numbers(r.question.expected) <= _numbers(r.answer) for r in numeric
+            ) / len(numeric)
+            out["numeric_questions"] = len(numeric)
+        conflicts = [r for r in answered if r.question.type == "conflict"]
+        if conflicts:
+            out["conflicts_cite_both"] = sum(
+                {g.doc for g in r.question.gold} <= {d for d, _ in r.cited} for r in conflicts
+            ) / len(conflicts)
+    times = sorted(r.latency_ms for r in ok)
+    if times:
+        out["latency_median_ms"] = statistics.median(times)
+        out["latency_p90_ms"] = times[min(len(times) - 1, int(round(0.9 * (len(times) - 1))))]
+    return out
+
+
+def evaluate_answers(
+    eval_dir: Path,
+    base: Settings,
+    embedder: Embedder,
+    provider,
+    reranker: Reranker | None = None,
+    limit: int | None = None,
+    delay_s: float = 0.0,
+    progress=print,
+) -> tuple[Dataset, list[AnswerRun]]:
+    from knowledgepilot.adapters.llm.base import LLMError
+    from knowledgepilot.services.answers import AnswerService
+
+    dataset = load_dataset(eval_dir)
+    questions = dataset.questions[:limit] if limit else dataset.questions
+    work = Path(tempfile.mkdtemp(prefix="kp-answers-"))
+    runs: list[AnswerRun] = []
+    try:
+        progress(f"Indexing corpus: chunk size {base.chunk_size}, overlap {base.chunk_overlap}")
+        service, to_eval, _ = ingest(
+            dataset, base, work / "data", embedder, base.chunk_size, base.chunk_overlap
+        )
+        service.reranker = reranker
+        service.candidates = base.retrieval_candidates
+        service.top_k = base.top_k
+        service.threshold = base.similarity_threshold
+        service.strategy = base.retrieval_strategy
+        service.mmr_lambda = base.mmr_lambda
+        answers = AnswerService(service.conn, service, provider, base)
+        for i, q in enumerate(questions, start=1):
+            if i > 1 and delay_s:
+                time.sleep(delay_s)
+            started = time.perf_counter()
+            try:
+                _, msg = answers.ask(q.question)
+            except LLMError as exc:
+                runs.append(AnswerRun(q, False, [], (), "", 0, exc.code))
+                progress(f"  {q.id} ERROR {exc.code}: {exc.message}")
+                if exc.code in ("AUTH", "MISSING_KEY", "MODEL_NOT_FOUND"):
+                    break  # every other question would fail the same way
+                continue
+            ms = int((time.perf_counter() - started) * 1000)
+            cited = [(to_eval[c.document_id], c.page) for c in msg.cited_sources]
+            runs.append(AnswerRun(q, msg.insufficient, cited, msg.flags, msg.content, ms))
+            state = "refused" if msg.insufficient else f"cited {len(cited)}"
+            progress(f"  {q.id} {q.type:<12} {state}")
+        service.conn.close()
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    return dataset, runs
+
+
+def render_answer_report(
+    dataset: Dataset, runs: list[AnswerRun], model: str, current: Settings
+) -> str:
+    m = answer_metrics(runs)
+    when = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
+
+    def row(label: str, key: str, note: str) -> str:
+        value = m.get(key)
+        shown = "n/a" if value is None else _pct(float(value))
+        return f"| {label} | {shown} | {note} |"
+
+    lines = [
+        "# Answer evaluation",
+        "",
+        "Generated by `python scripts/evaluate_answers.py`. Do not edit by hand.",
+        "",
+        f"- **Date:** {when}",
+        f"- **Dataset:** version {dataset.version}, {m['questions']} questions run "
+        f"({m['errors']} errors)",
+        f"- **AI model:** {model}",
+        f"- **Retrieval:** chunk {current.chunk_size}/{current.chunk_overlap}, "
+        f"{current.retrieval_strategy}, top-{current.top_k}, threshold "
+        f"{current.similarity_threshold:.2f}, embeddings {current.embedding_model}",
+        "",
+        "| Metric | Result | What it means |",
+        "|---|---|---|",
+        row("Unanswerable questions refused", "unanswerable_refused", "higher is better"),
+        row(
+            "Answerable questions wrongly refused",
+            "answerable_wrongly_refused",
+            "lower is better",
+        ),
+        row(
+            "Answers with only valid citations",
+            "valid_citations_only",
+            "no invented source numbers",
+        ),
+        row("Answers with no citations", "uncited_answers", "lower is better"),
+        row("Answers citing a gold page", "cites_gold_page", "cited the right page"),
+        row(
+            "Expected numbers present",
+            "expected_numbers_present",
+            "automatic check on questions with numbers; not a full correctness judgement",
+        ),
+        row("Conflicts citing both versions", "conflicts_cite_both", "higher is better"),
+        "",
+    ]
+    if "latency_median_ms" in m:
+        lines += [
+            f"Latency per answer: median {m['latency_median_ms'] / 1000:.1f} s, "
+            f"90th percentile {m['latency_p90_ms'] / 1000:.1f} s (includes waiting for the AI).",
+            "",
+        ]
+    lines += [
+        "## Answers for manual review",
+        "",
+        "Faithfulness (is every statement supported by the cited text?) still needs a human",
+        "check; Phase 12 adds a structured review.",
+        "",
+        "| Id | Type | Result | Cited pages | Flags | Answer (first 160 characters) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in runs:
+        if r.error:
+            result, answer = f"error {r.error}", ""
+        else:
+            result = "refused" if r.insufficient else "answered"
+            answer = " ".join(r.answer.split())[:160].replace("|", "/")
+        cited = ", ".join(f"{d} p{p}" for d, p in r.cited) or "-"
+        lines.append(
+            f"| {r.question.id} | {r.question.type} | {result} | {cited} "
+            f"| {', '.join(r.flags) or '-'} | {answer} |"
+        )
+    lines.append("")
+    return "\n".join(lines)

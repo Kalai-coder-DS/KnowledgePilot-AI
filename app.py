@@ -51,8 +51,11 @@ nav = st.navigation(pages, position="sidebar")
 
 with st.sidebar:
     s = settings()
-    status = "key set" if s.llm_key_configured() else "no key yet"
-    st.caption(f"LLM: {s.llm_provider} · {s.llm_model} ({status})")
+    if s.llm_provider == "mock":
+        st.caption("AI: offline mock (test mode)")
+    else:
+        status = "key set" if s.llm_key_configured() else "no key yet"
+        st.caption(f"AI: {s.llm_provider} · {s.llm_model} ({status})")
     dark = st.toggle("Dark theme", value=st.session_state[THEME_KEY] == "dark")
     wanted = "dark" if dark else "light"
     if wanted != st.session_state[THEME_KEY]:

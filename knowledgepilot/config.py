@@ -32,7 +32,8 @@ class Settings(BaseSettings):
 
     # LLM
     llm_provider: LLMProviderName = Field("gemini", alias="KP_LLM_PROVIDER")
-    llm_model: str = Field("gemini-2.5-flash", alias="KP_LLM_MODEL")
+    llm_model: str = Field("gemini-3.8-flash", alias="KP_LLM_MODEL")
+    llm_timeout_s: int = Field(60, ge=5, le=600, alias="KP_LLM_TIMEOUT_S")
     gemini_api_key: SecretStr | None = Field(None, alias="GEMINI_API_KEY")
     anthropic_api_key: SecretStr | None = Field(None, alias="ANTHROPIC_API_KEY")
     openai_api_key: SecretStr | None = Field(None, alias="OPENAI_API_KEY")
@@ -58,6 +59,8 @@ class Settings(BaseSettings):
     retrieval_strategy: RetrievalStrategy = Field("similarity", alias="KP_RETRIEVAL_STRATEGY")
     mmr_lambda: float = Field(0.7, ge=0.0, le=1.0, alias="KP_MMR_LAMBDA")
     reranker_model: str = Field("cross-encoder/ms-marco-MiniLM-L-6-v2", alias="KP_RERANKER_MODEL")
+    conversation_turns: int = Field(3, ge=0, le=6, alias="KP_CONVERSATION_TURNS")
+    max_context_chars: int = Field(12000, ge=2000, le=60000, alias="KP_MAX_CONTEXT_CHARS")
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = Field("INFO", alias="KP_LOG_LEVEL")
 

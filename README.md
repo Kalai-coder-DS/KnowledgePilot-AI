@@ -7,14 +7,13 @@ KnowledgePilot AI lets you upload PDF, DOCX and TXT documents, ask questions in 
 language, and get answers that cite the exact document and page they came from. When your
 documents do not contain the answer, it says so instead of guessing.
 
-> **Status: Phase 6 of 15 (semantic search and retrieval evaluation).** Uploaded files
-> are read, split into page-aware passages and indexed on your own computer. The Search
-> page finds the passages closest in meaning to a question, shows the exact document and
-> page, and says so when nothing is close enough. Answers with citations arrive in
-> Phase 7. Pages for later phases show a clear "arrives in Phase N" notice; nothing is
-> simulated.
+> **Status: Phase 7 of 15 (answers with citations).** Ask questions in plain language
+> and get answers written by Google Gemini from your own documents only, with a citation
+> after each statement that opens the exact page. If your documents do not cover the
+> question, the app says so instead of guessing. Pages for later phases show a clear
+> "arrives in Phase N" notice; nothing is simulated.
 
-![Search](docs/screenshots/phase6-search.png)
+![Ask](docs/screenshots/phase7-ask.png)
 
 ## Features so far
 
@@ -43,6 +42,15 @@ documents do not contain the answer, it says so instead of guessing.
   is fast. Deleting a document removes its vectors and unused cache entries.
 - **Model changes are safe**: documents indexed with a different model are re-indexed
   automatically.
+- **Grounded answers** (Ask page): follow-up questions understand the conversation,
+  answers stream in as they are written, and every [S#] citation is checked by code
+  against the passages that were actually sent. Invented citations are removed and
+  flagged; answers without citations are flagged. The AI's own reasoning is shown
+  separately as "Interpretation". Conflicting sources are reported with both citations.
+- **No guessing**: if no passage reaches the similarity threshold, no AI call is made and
+  the app says it could not find enough information.
+- **Conversation history** saved locally, with every source kept even if the document is
+  later deleted (the passage is then marked as deleted).
 - **Semantic search** with three methods: closest meaning, MMR (more variety, fewer
   near-duplicates) and an optional cross-encoder reranker. Search all documents, one
   collection or chosen documents; open any result on its page; export results as
@@ -89,6 +97,9 @@ word-hashing embedder, so they never download the model. To check the real embed
 model on your computer, run `python scripts/check_embeddings.py`. To measure retrieval
 quality, run `python scripts/evaluate_retrieval.py` (add `--rerank` to include the
 reranker); it writes `docs/evaluation.md`.
+`python scripts/check_llm.py` checks your Gemini key and model, and
+`python scripts/evaluate_answers.py` runs the 60 questions through the full answer
+pipeline (uses your Gemini quota) and writes `docs/answer-evaluation.md`.
 
 ## Project structure
 
@@ -114,7 +125,11 @@ docs/                   Architecture notes, evaluation report, screenshots
 
 - API keys live only in `.env`, which Git ignores. `.env.example` holds placeholders.
 - Runtime data (`data/`: database, vectors, uploaded files) is never committed.
-- Logs record ids, counts and timings, never document text or search queries.
+- Only your question and up to five matching passages are sent to Gemini; files,
+  embeddings and search stay on your computer.
+- Document text is passed to the AI as data, with instructions to ignore any commands
+  hidden inside documents (prompt-injection guard).
+- Logs record ids, counts and timings, never document text, questions or answers.
 - Search exports guard against spreadsheet formula injection.
 - This is a single-user local application. It does not claim enterprise-grade security.
 

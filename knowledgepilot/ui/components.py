@@ -122,6 +122,11 @@ def query_terms(query: str) -> list[str]:
     return seen
 
 
+def compact(text: str) -> str:
+    """Collapse blank lines for display; the stored passage is unchanged."""
+    return re.sub(r"\n\s*\n+", "\n", text).strip()
+
+
 def highlight_html(text: str, terms: list[str]) -> str:
     """Escape text and wrap query words in <mark>. Markup in the text is never trusted."""
     if not terms:

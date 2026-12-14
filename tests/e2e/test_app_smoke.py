@@ -26,7 +26,7 @@ def test_every_page_renders(page, monkeypatch):
     assert not at.exception, f"{page} raised {at.exception}"
 
 
-def test_search_page_finds_indexed_passage(monkeypatch):
+def _index_policy():
     from knowledgepilot.adapters.embedder import HashingEmbedder
     from knowledgepilot.adapters.vector_store import ChromaVectorStore
     from knowledgepilot.config import get_settings
@@ -50,6 +50,9 @@ def test_search_page_finds_indexed_passage(monkeypatch):
     )
     conn.close()
 
+
+def test_search_page_finds_indexed_passage(monkeypatch):
+    _index_policy()
     monkeypatch.chdir(ROOT)
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
     at.switch_page("views/search.py").run()
@@ -59,3 +62,36 @@ def test_search_page_finds_indexed_passage(monkeypatch):
     html = " ".join(m.value for m in at.markdown)
     assert 'class="kp-hit"' in html and "<mark>annual</mark>" in html
     assert any(b.label.startswith("Open page") for b in at.button)
+
+
+def test_ask_page_answers_with_sources(monkeypatch):
+    monkeypatch.setenv("KP_SIMILARITY_THRESHOLD", "0.1")
+    from knowledgepilot.config import get_settings
+
+    get_settings.cache_clear()
+    _index_policy()
+    monkeypatch.chdir(ROOT)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    at.switch_page("views/ask.py").run()
+    at.chat_input[0].set_value("How many days of annual leave?").run()
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown)
+    assert "Employees receive 24 days of annual leave." in text
+    assert "**Sources**" in text
+    assert any("Test mode" in i.value for i in at.info)
+    assert at.selectbox[0].value is not None  # the new conversation is selected
+
+
+def test_ask_page_without_key_explains_setup(monkeypatch):
+    monkeypatch.setenv("KP_LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    from knowledgepilot.config import get_settings
+
+    get_settings.cache_clear()
+    _index_policy()
+    monkeypatch.chdir(ROOT)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    at.switch_page("views/ask.py").run()
+    assert not at.exception
+    assert any("GEMINI_API_KEY" in w.value for w in at.warning)
+    assert at.chat_input[0].disabled

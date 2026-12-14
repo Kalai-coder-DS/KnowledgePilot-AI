@@ -109,3 +109,16 @@ def test_evaluation_harness_runs_offline():
     report = render_report(dataset, results, "hashing-test", "word-overlap-test", s)
     assert "| 800 | 150 | similarity |" in report and "Best configuration" in report
     assert "Similarity threshold" in report
+
+
+def test_answer_evaluation_harness_runs_offline():
+    from knowledgepilot.adapters.llm.mock import MockProvider
+    from knowledgepilot.evaluation import evaluate_answers, render_answer_report
+
+    s = get_settings()
+    dataset, runs = evaluate_answers(
+        ROOT / "eval", s, HashingEmbedder(), MockProvider(), limit=12, progress=lambda m: None
+    )
+    assert len(runs) == 12 and all(r.error is None for r in runs)
+    report = render_answer_report(dataset, runs, "mock / mock-offline", s)
+    assert "Unanswerable questions refused" in report and "| q01 | single |" in report

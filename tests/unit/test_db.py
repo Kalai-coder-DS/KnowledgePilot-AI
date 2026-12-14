@@ -34,7 +34,7 @@ def test_schema_created(conn):
 
 
 def test_migrations_are_idempotent(conn):
-    assert migrate(conn) == migrate(conn) == 3
+    assert migrate(conn) == migrate(conn) == 4
 
 
 def test_foreign_keys_enforced(conn):

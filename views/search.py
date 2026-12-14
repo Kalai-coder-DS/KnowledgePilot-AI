@@ -1,16 +1,16 @@
-import re
-
 import streamlit as st
 
 from knowledgepilot.services import search_export
 from knowledgepilot.services.retrieval import STRATEGY_LABELS, RetrievedPassage, SearchOutcome
 from knowledgepilot.ui.components import (
+    compact,
     empty_state,
     explainer,
     highlight_html,
     query_terms,
     search_hit_html,
 )
+from knowledgepilot.ui.preview import source_dialog
 from knowledgepilot.ui.state import documents, retrieval, settings
 
 st.title("Search")
@@ -118,30 +118,6 @@ if outcome is None:
 # ---------- results ----------
 
 
-@st.dialog("Source", width="large")
-def open_source(p: RetrievedPassage) -> None:
-    doc = svc.get(p.document_id)
-    if doc is None:
-        st.error("This document has been deleted.")
-        return
-    st.caption(f"{doc.label} · {p.page_word.title()} {p.page}")
-    terms = query_terms(outcome.query)
-    try:
-        if doc.file_type == "pdf":
-            st.image(svc.preview_pdf_page(doc, p.page), width="stretch")
-        else:
-            with st.container(height=480):
-                for c in svc.list_chunks(doc.id, p.page):
-                    style = "" if c.id == p.chunk_id else ' style="opacity:0.6"'
-                    st.markdown(
-                        f'<div class="kp-passage"{style}>{highlight_html(c.text, terms)}</div>',
-                        unsafe_allow_html=True,
-                    )
-            st.caption("The matching passage is shown at full strength.")
-    except Exception:
-        st.error("This file could not be previewed. It may have been moved or damaged.")
-
-
 passages = outcome.passages
 method = STRATEGY_LABELS.get(outcome.strategy, outcome.strategy)
 for note in outcome.notes:
@@ -175,11 +151,6 @@ st.markdown(
 terms = query_terms(outcome.query)
 
 
-def compact(text: str) -> str:
-    """Collapse blank lines for display; the stored passage is unchanged."""
-    return re.sub(r"\n\s*\n+", "\n", text).strip()
-
-
 def show(items: list[RetrievedPassage]) -> None:
     for p in items:
         location = f"{p.page_word.title()} {p.page}" + (f" · {p.section}" if p.section else "")
@@ -200,7 +171,7 @@ def show(items: list[RetrievedPassage]) -> None:
             key=f"open_{p.rank}_{p.chunk_id}",
             icon=":material/open_in_new:",
         ):
-            open_source(p)
+            source_dialog(p.document_id, p.page, p.chunk_id, terms)
 
 
 if outcome.sufficient:
