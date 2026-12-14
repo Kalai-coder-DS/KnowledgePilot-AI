@@ -6,6 +6,7 @@ content or filenames can never inject markup.
 
 from __future__ import annotations
 
+import re
 from html import escape
 
 import streamlit as st
@@ -103,4 +104,60 @@ def doc_card_html(
         f"{status_chip_html(status)}</div>"
         f'<div class="kp-doc-title" title="{escape(title)}">{escape(title)}</div>'
         f"{meta}{err}</div>"
+    )
+
+
+_STOPWORDS = frozenset(
+    "a an and are as at be by can do does for from how i in is it of on or our the this "
+    "to was what when where which who why with you your".split()
+)
+
+
+def query_terms(query: str) -> list[str]:
+    """Words worth highlighting: no stopwords, nothing shorter than 3 letters."""
+    seen: list[str] = []
+    for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9'-]*", query.lower()):
+        if len(w) >= 3 and w not in _STOPWORDS and w not in seen:
+            seen.append(w)
+    return seen
+
+
+def highlight_html(text: str, terms: list[str]) -> str:
+    """Escape text and wrap query words in <mark>. Markup in the text is never trusted."""
+    if not terms:
+        return escape(text)
+    pattern = re.compile(r"\b(" + "|".join(re.escape(t) for t in terms) + r")\w*", re.IGNORECASE)
+    out, last = [], 0
+    for m in pattern.finditer(text):
+        out.append(escape(text[last : m.start()]))
+        out.append(f"<mark>{escape(m.group(0))}</mark>")
+        last = m.end()
+    out.append(escape(text[last:]))
+    return "".join(out)
+
+
+def search_hit_html(
+    rank: int,
+    label: str,
+    location: str,
+    similarity: float,
+    threshold: float,
+    text_html: str,
+    rerank_score: float | None = None,
+) -> str:
+    """One ranked result. ``text_html`` must already be escaped (see highlight_html)."""
+    kind = "ok" if similarity >= threshold else "warn"
+    rerank = (
+        f'<span class="kp-chip info">rerank {rerank_score:.2f}</span>'
+        if rerank_score is not None
+        else ""
+    )
+    return (
+        '<div class="kp-hit">'
+        f'<div class="kp-hit-top"><span class="kp-hit-rank">{rank}</span>'
+        f'<span class="kp-hit-doc">{escape(label)}</span>'
+        f'<span class="kp-hit-loc">{escape(location)}</span>'
+        f'<span class="kp-hit-chips"><span class="kp-chip {kind}">similarity '
+        f"{similarity:.2f}</span>{rerank}</span></div>"
+        f'<div class="kp-hit-text">{text_html}</div></div>'
     )

@@ -1,0 +1,12 @@
+{
+  "version": "2026-12-v1",
+  "note": "All documents are fictional and were written for this evaluation set.",
+  "documents": [
+    {"id": "hr2025", "source": "hr_policy_2025.txt", "upload_as": "pdf"},
+    {"id": "hr2026", "source": "hr_policy_2026.txt", "upload_as": "pdf"},
+    {"id": "security", "source": "security_handbook.txt", "upload_as": "pdf"},
+    {"id": "solar", "source": "solar_water_study.txt", "upload_as": "pdf"},
+    {"id": "report", "source": "annual_report_2025.txt", "upload_as": "pdf"},
+    {"id": "lecture", "source": "lecture_ml_notes.txt", "upload_as": "txt"}
+  ]
+}

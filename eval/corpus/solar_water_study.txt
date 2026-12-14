@@ -1,0 +1,29 @@
+Low-Cost Solar Water Disinfection in Rural Households: A 12-Month Field Study
+---page---
+Abstract
+
+Unsafe drinking water remains a major cause of diarrhoeal disease in rural areas. We evaluated solar water disinfection (SODIS) using clear plastic bottles placed on a reflective backing. The study followed 120 households in three villages for 12 months. Households using the method reported a 38% lower incidence of diarrhoea among children under five compared with control households. The method requires no fuel or chemicals and can be taught in a single community session.
+---page---
+Methods
+
+Households were randomly assigned to an intervention group of 60 households and a control group of 60 households. Intervention households received transparent PET bottles of 2 litres and a corrugated aluminium sheet used as a reflective backing. They were asked to expose filled bottles to direct sunlight for at least 6 hours on sunny days, or for 2 consecutive days when the sky was cloudy.
+
+Field workers collected drinking water samples every month and tested them for E. coli using membrane filtration. Diarrhoea episodes were recorded through weekly household interviews with the primary caregiver.
+---page---
+Results
+
+In treated samples, E. coli was below the detection limit in 91% of tests, compared with 23% of samples from control households. The reflective backing raised the average water temperature by 7 degrees Celsius, which shortened the exposure time needed on bright days.
+
+Compliance, defined as households treating all of their drinking water, averaged 74% across the year. It dropped to 58% during the rainy season, when long cloudy periods made the method less convenient, and recovered in the dry months.
+---page---
+Discussion
+
+Compliance was the main barrier to impact. Households that stopped treating water often cited the time needed to fill and place bottles each morning. Visits from community health volunteers were associated with higher compliance in the following month.
+
+The method was inexpensive. Including bottles, reflective sheets and replacements, the cost was about 4 USD per household per year, compared with about 11 USD for household chlorination in the same region.
+---page---
+Limitations and future work
+
+Diarrhoea was self-reported by caregivers and may be affected by recall bias. All three villages lie in a single climate zone, so results may differ where cloud cover is more frequent. The follow-up period of 12 months does not show whether households keep using the method over several years.
+
+Future work will test low-cost UV indicator stickers that change colour when water has received enough sunlight, which may make it easier for households to know when the water is safe.

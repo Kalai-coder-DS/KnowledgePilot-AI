@@ -1,0 +1,21 @@
+Lecture 4: Overfitting and Model Evaluation
+---page---
+Lecture 4: Overfitting and Model Evaluation
+
+What is overfitting?
+A model overfits when it learns the noise and accidental details of its training data instead of the general pattern. It scores very well on the training set but poorly on new data. Underfitting is the opposite: the model is too simple to capture the pattern and performs poorly on both.
+
+The bias-variance trade-off
+Bias is error from overly simple assumptions; variance is error from sensitivity to small changes in the training data. Simple models tend to have high bias and low variance, while very flexible models have low bias and high variance. Good models balance the two.
+
+Splitting the data
+Never evaluate a model on the data it was trained on. A common split is 70% for training, 15% for validation and 15% for testing. The validation set is used to choose settings such as model size; the test set is used once, at the very end, to estimate real performance.
+
+Cross-validation
+When data is limited, use k-fold cross-validation. In this course we use k = 5: the data is divided into five folds, the model is trained five times, each time holding out a different fold for validation, and the five scores are averaged.
+
+Preventing overfitting
+Regularisation adds a penalty for large weights. L1 regularisation pushes many weights to exactly zero, which gives sparse models; L2 regularisation keeps weights small without making them zero. Early stopping halts training when the validation error starts to rise. Collecting more training data and simplifying the model also help.
+
+Learning curves
+Plot training and validation error against the amount of training data. A large gap between the two curves suggests overfitting; two high curves close together suggest underfitting.

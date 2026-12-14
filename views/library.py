@@ -10,7 +10,7 @@ from knowledgepilot.ui.components import (
     explainer,
     format_size,
 )
-from knowledgepilot.ui.state import documents, ingestion, retrieval, worker
+from knowledgepilot.ui.state import documents, ingestion, worker
 
 st.title("Library")
 explainer(
@@ -218,29 +218,8 @@ def grid() -> None:
                 confirm_delete(doc)
 
 
-with st.expander("Check the search index", icon=":material/manage_search:"):
-    st.caption(
-        "Type a question to see which passages the index finds closest in meaning. "
-        "This is the retrieval step that answers will be built on in later phases."
-    )
-    q = st.text_input(
-        "Test question", placeholder="e.g. How many days of annual leave?", key="kp_index_check"
-    )
-    if q.strip():
-        try:
-            with st.spinner("Searching..."):
-                hits = retrieval().search(q, k=3)
-        except Exception:
-            hits = None
-            st.error("The search index could not be queried. Check that documents are indexed.")
-        if hits == []:
-            st.info("No indexed passages yet. Upload documents and wait until they show Indexed.")
-        for h in hits or []:
-            st.markdown(
-                f'<div class="kp-passage-meta">{escape(h.document_label)} · '
-                f"{h.page_word.title()} {h.page} · similarity {h.similarity:.2f}</div>"
-                f'<div class="kp-passage">{escape(h.text[:600])}</div>',
-                unsafe_allow_html=True,
-            )
+st.page_link(
+    "views/search.py", label="Search inside your documents", icon=":material/manage_search:"
+)
 
 grid()

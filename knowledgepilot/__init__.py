@@ -1,6 +1,6 @@
 """KnowledgePilot AI: Intelligent Document Understanding & Research Assistant."""
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 APP_NAME = "KnowledgePilot AI"
 APP_SUBTITLE = "Intelligent Document Understanding & Research Assistant"
 APP_TAGLINE = "Turn Your Documents Into an Intelligent Knowledge System."

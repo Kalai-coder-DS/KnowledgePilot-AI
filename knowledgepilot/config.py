@@ -14,6 +14,7 @@ from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LLMProviderName = Literal["gemini", "anthropic", "openai", "mock"]
+RetrievalStrategy = Literal["similarity", "mmr", "rerank"]
 
 _KEY_ENV_BY_PROVIDER = {
     "gemini": "gemini_api_key",
@@ -54,6 +55,9 @@ class Settings(BaseSettings):
     retrieval_candidates: int = Field(20, ge=1, le=100, alias="KP_RETRIEVAL_CANDIDATES")
     top_k: int = Field(5, ge=1, le=20, alias="KP_TOP_K")
     similarity_threshold: float = Field(0.45, ge=0.0, le=1.0, alias="KP_SIMILARITY_THRESHOLD")
+    retrieval_strategy: RetrievalStrategy = Field("similarity", alias="KP_RETRIEVAL_STRATEGY")
+    mmr_lambda: float = Field(0.7, ge=0.0, le=1.0, alias="KP_MMR_LAMBDA")
+    reranker_model: str = Field("cross-encoder/ms-marco-MiniLM-L-6-v2", alias="KP_RERANKER_MODEL")
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = Field("INFO", alias="KP_LOG_LEVEL")
 

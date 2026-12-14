@@ -55,10 +55,29 @@ def documents():
     return DocumentService(db(), get_settings(), vector_cleanup=vector_store().delete_document)
 
 
+@st.cache_resource(show_spinner=False)
+def _reranker(model_name: str):
+    """Created once; the cross-encoder loads lazily the first time reranking is used."""
+    from knowledgepilot.adapters.reranker import create_reranker
+
+    return create_reranker(model_name)
+
+
 def retrieval():
     from knowledgepilot.services.retrieval import RetrievalService
 
-    return RetrievalService(db(), embedder(), vector_store())
+    s = get_settings()
+    return RetrievalService(
+        db(),
+        embedder(),
+        vector_store(),
+        _reranker(s.reranker_model),
+        candidates=s.retrieval_candidates,
+        top_k=s.top_k,
+        threshold=s.similarity_threshold,
+        strategy=s.retrieval_strategy,
+        mmr_lambda=s.mmr_lambda,
+    )
 
 
 @st.cache_resource(show_spinner=False)

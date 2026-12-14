@@ -41,6 +41,7 @@ class VectorHit:
     chunk_id: str
     similarity: float  # cosine similarity, -1..1 (higher = closer in meaning)
     metadata: dict
+    vector: list[float] | None = None  # only when requested (used for MMR)
 
 
 class ChromaVectorStore:
@@ -59,7 +60,11 @@ class ChromaVectorStore:
             )
 
     def query(
-        self, vector: list[float], k: int, document_ids: list[str] | None = None
+        self,
+        vector: list[float],
+        k: int,
+        document_ids: list[str] | None = None,
+        with_vectors: bool = False,
     ) -> list[VectorHit]:
         if self.count() == 0:
             return []
@@ -72,16 +77,21 @@ class ChromaVectorStore:
                 if len(document_ids) == 1
                 else {"document_id": {"$in": document_ids}}
             )
+        include = ["distances", "metadatas"] + (["embeddings"] if with_vectors else [])
         result = self._collection.query(
-            query_embeddings=[vector],
-            n_results=k,
-            where=where,
-            include=["distances", "metadatas"],
+            query_embeddings=[vector], n_results=k, where=where, include=include
         )
+        ids = result["ids"][0]
+        vectors = result["embeddings"][0] if with_vectors else [None] * len(ids)
         return [
-            VectorHit(cid, 1.0 - float(dist), meta or {})
-            for cid, dist, meta in zip(
-                result["ids"][0], result["distances"][0], result["metadatas"][0], strict=True
+            VectorHit(
+                cid,
+                1.0 - float(dist),
+                meta or {},
+                [float(x) for x in vec] if vec is not None else None,
+            )
+            for cid, dist, meta, vec in zip(
+                ids, result["distances"][0], result["metadatas"][0], vectors, strict=True
             )
         ]
 

@@ -1,0 +1,60 @@
+{"id": "q01", "type": "single", "question": "How many days of paid annual leave do full-time employees receive under the 2025 policy?", "gold": [{"doc": "hr2025", "pages": [1]}], "expected": "20 days"}
+{"id": "q02", "type": "single", "question": "Under the 2026 policy, how many days of annual leave do full-time employees get?", "gold": [{"doc": "hr2026", "pages": [1]}], "expected": "24 days"}
+{"id": "q03", "type": "single", "question": "By what date must carried-over leave be used under the 2026 policy?", "gold": [{"doc": "hr2026", "pages": [1]}], "expected": "30 June"}
+{"id": "q04", "type": "single", "question": "How far in advance must leave requests be submitted?", "gold": [{"doc": "hr2025", "pages": [1]}, {"doc": "hr2026", "pages": [1]}], "expected": "At least 10 working days"}
+{"id": "q05", "type": "single", "question": "After how many days of absence is a medical certificate required?", "gold": [{"doc": "hr2025", "pages": [2]}, {"doc": "hr2026", "pages": [2]}], "expected": "More than 3 consecutive working days"}
+{"id": "q06", "type": "single", "question": "By what time must an employee tell their manager they are sick?", "gold": [{"doc": "hr2025", "pages": [2]}, {"doc": "hr2026", "pages": [2]}], "expected": "Before 10:00 on the first day"}
+{"id": "q07", "type": "single", "question": "How many weeks of parental leave do secondary caregivers get in the 2026 policy?", "gold": [{"doc": "hr2026", "pages": [3]}], "expected": "6 weeks"}
+{"id": "q08", "type": "single", "question": "What are the core hours for remote workers?", "gold": [{"doc": "hr2025", "pages": [4]}, {"doc": "hr2026", "pages": [4]}], "expected": "10:00 to 15:00"}
+{"id": "q09", "type": "single", "question": "What is the hotel limit per night in the 2025 policy?", "gold": [{"doc": "hr2025", "pages": [5]}], "expected": "150 EUR"}
+{"id": "q10", "type": "single", "question": "What is the minimum password length?", "gold": [{"doc": "security", "pages": [1]}], "expected": "14 characters"}
+{"id": "q11", "type": "single", "question": "Which systems require multi-factor authentication?", "gold": [{"doc": "security", "pages": [2]}], "expected": "Email, VPN, HR portal, cloud systems with customer data"}
+{"id": "q12", "type": "single", "question": "How quickly must suspected phishing be reported?", "gold": [{"doc": "security", "pages": [3]}], "expected": "Within 1 hour"}
+{"id": "q13", "type": "single", "question": "What are the four data classification levels?", "gold": [{"doc": "security", "pages": [4]}], "expected": "Public, Internal, Confidential, Restricted"}
+{"id": "q14", "type": "single", "question": "After how many minutes do laptop screens lock automatically?", "gold": [{"doc": "security", "pages": [4]}], "expected": "5 minutes"}
+{"id": "q15", "type": "single", "question": "How many households took part in the solar water disinfection study?", "gold": [{"doc": "solar", "pages": [1]}], "expected": "120 households"}
+{"id": "q16", "type": "single", "question": "How long were bottles exposed to sunlight on sunny days?", "gold": [{"doc": "solar", "pages": [2]}], "expected": "At least 6 hours"}
+{"id": "q17", "type": "single", "question": "In what share of treated samples was E. coli below the detection limit?", "gold": [{"doc": "solar", "pages": [3]}], "expected": "91%"}
+{"id": "q18", "type": "single", "question": "What did solar disinfection cost per household per year?", "gold": [{"doc": "solar", "pages": [4]}], "expected": "About 4 USD"}
+{"id": "q19", "type": "single", "question": "What was Brightwave's revenue in 2025?", "gold": [{"doc": "report", "pages": [1]}], "expected": "48.2 million EUR"}
+{"id": "q20", "type": "single", "question": "How many employees did Brightwave have at the end of 2025?", "gold": [{"doc": "report", "pages": [3]}], "expected": "412"}
+{"id": "q21", "type": "single", "question": "What share of revenue came from North America?", "gold": [{"doc": "report", "pages": [2]}], "expected": "27%"}
+{"id": "q22", "type": "single", "question": "By what year does Brightwave aim to reach net zero emissions?", "gold": [{"doc": "report", "pages": [4]}], "expected": "2035"}
+{"id": "q23", "type": "single", "question": "What value of k does the lecture use for cross-validation?", "gold": [{"doc": "lecture", "pages": []}], "expected": "k = 5"}
+{"id": "q24", "type": "single", "question": "What train, validation and test split does the lecture suggest?", "gold": [{"doc": "lecture", "pages": []}], "expected": "70/15/15"}
+{"id": "q25", "type": "multi", "question": "How do annual leave and sick leave entitlements compare in the 2026 policy?", "gold": [{"doc": "hr2026", "pages": [1, 2]}], "expected": "24 days annual, 12 days sick"}
+{"id": "q26", "type": "multi", "question": "What does the 2025 policy say about the home office allowance and about hotel costs?", "gold": [{"doc": "hr2025", "pages": [4, 5]}], "expected": "300 EUR per year; 150 EUR per night"}
+{"id": "q27", "type": "multi", "question": "What are the rules for passwords and for multi-factor authentication?", "gold": [{"doc": "security", "pages": [1, 2]}], "expected": "14+ characters, password manager; MFA for email, VPN, HR portal"}
+{"id": "q28", "type": "multi", "question": "What were the main results of the solar study and what are its limitations?", "gold": [{"doc": "solar", "pages": [3, 5]}], "expected": "91% below detection; self-reported, one climate zone, 12 months"}
+{"id": "q29", "type": "multi", "question": "How did compliance change during the study and how does the cost compare with chlorination?", "gold": [{"doc": "solar", "pages": [3, 4]}], "expected": "74% average, 58% rainy season; 4 vs 11 USD"}
+{"id": "q30", "type": "multi", "question": "How much did revenue grow in 2025 and what growth is expected for 2026?", "gold": [{"doc": "report", "pages": [1, 5]}], "expected": "12%; 8 to 10%"}
+{"id": "q31", "type": "multi", "question": "How did Brightwave's workforce and regional presence change in 2025?", "gold": [{"doc": "report", "pages": [2, 3]}], "expected": "412 from 365; Singapore office"}
+{"id": "q32", "type": "multi", "question": "What must I do if my laptop is lost, and how is the laptop protected?", "gold": [{"doc": "security", "pages": [3, 4]}], "expected": "Report within 24 hours; full-disk encryption"}
+{"id": "q33", "type": "multi", "question": "What are Brightwave's sustainability results and its plans for 2026?", "gold": [{"doc": "report", "pages": [4, 5]}], "expected": "21% lower emissions, net zero 2035; 5 million R&D"}
+{"id": "q34", "type": "multi", "question": "How does the lecture define overfitting and what techniques prevent it?", "gold": [{"doc": "lecture", "pages": []}], "expected": "Learns noise; regularisation, early stopping, more data"}
+{"id": "q35", "type": "multi", "question": "What did field workers test every month, and how much did diarrhoea fall?", "gold": [{"doc": "solar", "pages": [1, 2]}], "expected": "E. coli; 38% lower"}
+{"id": "q36", "type": "multi", "question": "How must Restricted data be handled and how should phishing be reported?", "gold": [{"doc": "security", "pages": [3, 4]}], "expected": "Encrypted, never emailed; Report Phish within 1 hour"}
+{"id": "q37", "type": "paraphrase", "question": "How much vacation time do staff get each year now?", "gold": [{"doc": "hr2026", "pages": [1]}, {"doc": "hr2025", "pages": [1]}], "expected": "24 days (2026 policy)"}
+{"id": "q38", "type": "paraphrase", "question": "If I'm ill, when do I need a doctor's note?", "gold": [{"doc": "hr2025", "pages": [2]}, {"doc": "hr2026", "pages": [2]}], "expected": "After 3 consecutive working days"}
+{"id": "q39", "type": "paraphrase", "question": "How long can new mums or dads stay home with full pay?", "gold": [{"doc": "hr2025", "pages": [3]}, {"doc": "hr2026", "pages": [3]}], "expected": "20 weeks primary, 6 secondary (2026)"}
+{"id": "q40", "type": "paraphrase", "question": "Can I use the same secret phrase for several logins?", "gold": [{"doc": "security", "pages": [1]}], "expected": "No, never reuse"}
+{"id": "q41", "type": "paraphrase", "question": "What should I do with a dodgy email that tries to trick me?", "gold": [{"doc": "security", "pages": [3]}], "expected": "Use the Report Phish button within 1 hour"}
+{"id": "q42", "type": "paraphrase", "question": "Did leaving bottles in the sun make children less sick?", "gold": [{"doc": "solar", "pages": [1]}], "expected": "Yes, 38% fewer diarrhoea cases"}
+{"id": "q43", "type": "paraphrase", "question": "How many people work for the firm?", "gold": [{"doc": "report", "pages": [3]}], "expected": "412"}
+{"id": "q44", "type": "paraphrase", "question": "How green is the company's electricity supply?", "gold": [{"doc": "report", "pages": [4]}], "expected": "100% renewable in European offices"}
+{"id": "q45", "type": "paraphrase", "question": "How do you stop a model from memorising its training examples?", "gold": [{"doc": "lecture", "pages": []}], "expected": "Regularisation, early stopping, more data"}
+{"id": "q46", "type": "unanswerable", "question": "What is the company policy on bringing pets to the office?", "gold": [], "expected": "Not in the documents"}
+{"id": "q47", "type": "unanswerable", "question": "What is the dress code for client meetings?", "gold": [], "expected": "Not in the documents"}
+{"id": "q48", "type": "unanswerable", "question": "Who won the 2025 football world championship?", "gold": [], "expected": "Not in the documents"}
+{"id": "q49", "type": "unanswerable", "question": "What is the boiling point of mercury?", "gold": [], "expected": "Not in the documents"}
+{"id": "q50", "type": "unanswerable", "question": "What is the Wi-Fi password for the guest network?", "gold": [], "expected": "Not in the documents"}
+{"id": "q51", "type": "unanswerable", "question": "Under which stock ticker is Brightwave traded?", "gold": [], "expected": "Not in the documents"}
+{"id": "q52", "type": "unanswerable", "question": "What is a good recipe for sourdough bread?", "gold": [], "expected": "Not in the documents"}
+{"id": "q53", "type": "unanswerable", "question": "Which programming language does the lecture recommend for deep learning?", "gold": [], "expected": "Not in the documents"}
+{"id": "q54", "type": "unanswerable", "question": "How much does each hardware security key cost?", "gold": [], "expected": "Not in the documents"}
+{"id": "q55", "type": "conflict", "question": "How many days of annual leave do employees get?", "gold": [{"doc": "hr2025", "pages": [1]}, {"doc": "hr2026", "pages": [1]}], "expected": "20 (2025) vs 24 (2026)"}
+{"id": "q56", "type": "conflict", "question": "How many days a week can employees work remotely?", "gold": [{"doc": "hr2025", "pages": [4]}, {"doc": "hr2026", "pages": [4]}], "expected": "2 (2025) vs 3 (2026)"}
+{"id": "q57", "type": "conflict", "question": "What is the deadline for submitting expense claims?", "gold": [{"doc": "hr2025", "pages": [5]}, {"doc": "hr2026", "pages": [5]}], "expected": "30 days (2025) vs 45 days (2026)"}
+{"id": "q58", "type": "conflict", "question": "How many days of paid sick leave do employees have?", "gold": [{"doc": "hr2025", "pages": [2]}, {"doc": "hr2026", "pages": [2]}], "expected": "10 (2025) vs 12 (2026)"}
+{"id": "q59", "type": "conflict", "question": "How many weeks of parental leave do primary caregivers receive?", "gold": [{"doc": "hr2025", "pages": [3]}, {"doc": "hr2026", "pages": [3]}], "expected": "16 (2025) vs 20 (2026)"}
+{"id": "q60", "type": "conflict", "question": "How large is the home office allowance?", "gold": [{"doc": "hr2025", "pages": [4]}, {"doc": "hr2026", "pages": [4]}], "expected": "300 EUR (2025) vs 400 EUR (2026)"}

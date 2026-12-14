@@ -1,0 +1,25 @@
+Brightwave IT Security Handbook
+---page---
+1. Passwords
+
+Every account must use a password of at least 14 characters. Long passphrases made of several random words are encouraged because they are easier to remember and harder to guess. The company password manager is mandatory for storing work passwords; browsers must not save them.
+
+A password must never be reused across accounts, and must never be shared, including with the IT team. Passwords are only changed when there is a sign that they may have been exposed, not on a fixed schedule.
+---page---
+2. Multi-factor authentication
+
+Multi-factor authentication (MFA) is required for email, the VPN, the HR portal and every cloud system that holds customer data. An authenticator app on a company or personal phone is the preferred second factor. SMS codes are only allowed as a backup method.
+
+Administrators and finance staff must use a hardware security key in addition to their password. If a phone with the authenticator app is lost, the IT service desk can issue temporary codes after verifying the employee's identity by video call.
+---page---
+3. Reporting incidents
+
+Suspected phishing must be reported within 1 hour using the Report Phish button in the mail client. Do not click links, open attachments or reply to the sender. A lost or stolen laptop or phone must be reported to the IT service desk within 24 hours so it can be locked and wiped remotely.
+
+Never try to investigate an incident yourself, for example by forwarding a suspicious message to colleagues. The security team will contact you, and reporting a mistake quickly is never punished.
+---page---
+4. Data classification and devices
+
+Information is classified as Public, Internal, Confidential or Restricted. Restricted data, such as customer payment data and health records, must be encrypted at rest and must never be sent by email; use the secure file transfer service instead. Confidential data may only be shared with named people who need it.
+
+All laptops use full-disk encryption and lock the screen automatically after 5 minutes without activity. USB storage devices are blocked by default, and exceptions need approval from the security team.

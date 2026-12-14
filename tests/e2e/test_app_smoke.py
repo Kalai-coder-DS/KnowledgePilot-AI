@@ -24,3 +24,38 @@ def test_every_page_renders(page, monkeypatch):
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
     at.switch_page(f"views/{page}").run()
     assert not at.exception, f"{page} raised {at.exception}"
+
+
+def test_search_page_finds_indexed_passage(monkeypatch):
+    from knowledgepilot.adapters.embedder import HashingEmbedder
+    from knowledgepilot.adapters.vector_store import ChromaVectorStore
+    from knowledgepilot.config import get_settings
+    from knowledgepilot.db import init_db
+    from knowledgepilot.services.documents import DocumentService
+    from knowledgepilot.services.indexing import IndexingService
+    from knowledgepilot.services.ingestion import IngestionService
+    from tests.fixtures.factory import make_pdf
+
+    s = get_settings()
+    s.ensure_dirs()
+    conn = init_db(s.db_path)
+    e = HashingEmbedder()
+    store = ChromaVectorStore(s.chroma_dir, e.model_name)
+    docs = DocumentService(conn, s)
+    doc_id = docs.add_upload(
+        "policy.pdf", make_pdf(["Employees receive 24 days of annual leave.", "Remote work."])
+    ).document_id
+    IngestionService(conn, s, store.delete_document, IndexingService(conn, e, store)).process(
+        doc_id
+    )
+    conn.close()
+
+    monkeypatch.chdir(ROOT)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    at.switch_page("views/search.py").run()
+    at.text_input[0].input("annual leave days")
+    at.button[0].click().run()
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    assert 'class="kp-hit"' in html and "<mark>annual</mark>" in html
+    assert any(b.label.startswith("Open page") for b in at.button)

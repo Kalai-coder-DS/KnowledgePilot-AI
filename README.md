@@ -7,13 +7,14 @@ KnowledgePilot AI lets you upload PDF, DOCX and TXT documents, ask questions in 
 language, and get answers that cite the exact document and page they came from. When your
 documents do not contain the answer, it says so instead of guessing.
 
-> **Status: Phase 5 of 15 (embeddings and vector database).** Uploaded files are read,
-> split into page-aware passages and indexed for search in the background, all on your own
-> computer. The Library has a "Check the search index" box that shows which passages are
-> closest in meaning to a question. Answers with citations arrive in Phase 7. Pages for
-> later phases show a clear "arrives in Phase N" notice; nothing is simulated.
+> **Status: Phase 6 of 15 (semantic search and retrieval evaluation).** Uploaded files
+> are read, split into page-aware passages and indexed on your own computer. The Search
+> page finds the passages closest in meaning to a question, shows the exact document and
+> page, and says so when nothing is close enough. Answers with citations arrive in
+> Phase 7. Pages for later phases show a clear "arrives in Phase N" notice; nothing is
+> simulated.
 
-![Library](docs/screenshots/phase5-library.png)
+![Search](docs/screenshots/phase6-search.png)
 
 ## Features so far
 
@@ -42,6 +43,15 @@ documents do not contain the answer, it says so instead of guessing.
   is fast. Deleting a document removes its vectors and unused cache entries.
 - **Model changes are safe**: documents indexed with a different model are re-indexed
   automatically.
+- **Semantic search** with three methods: closest meaning, MMR (more variety, fewer
+  near-duplicates) and an optional cross-encoder reranker. Search all documents, one
+  collection or chosen documents; open any result on its page; export results as
+  Markdown or CSV.
+- **Weak-evidence detection**: if the best match is below the similarity threshold, the
+  page says your documents probably do not cover the question.
+- **Retrieval evaluation**: 60 hand-written questions over 6 fictional documents, with
+  known source pages, measure hit rate, MRR, multi-source coverage and the threshold for
+  several chunk sizes and methods. See [docs/evaluation.md](docs/evaluation.md).
 - **Background processing** with live progress, scanned-PDF and empty-document detection,
   recovery of interrupted jobs, and one-click reprocessing.
 
@@ -76,7 +86,9 @@ streamlit run app.py
 
 Run the tests with `pytest` and the linter with `ruff check .`. Tests use an offline
 word-hashing embedder, so they never download the model. To check the real embedding
-model on your computer, run `python scripts/check_embeddings.py`.
+model on your computer, run `python scripts/check_embeddings.py`. To measure retrieval
+quality, run `python scripts/evaluate_retrieval.py` (add `--rerank` to include the
+reranker); it writes `docs/evaluation.md`.
 
 ## Project structure
 
@@ -87,19 +99,23 @@ knowledgepilot/
   config.py             Typed settings from .env
   db.py                 SQLite connection and migrations
   migrations/           Numbered SQL schema files
-  services/             Business logic (analytics now; more each phase)
-  adapters/             Extractors, embedder, vector store, LLM providers (later phases)
+  evaluation.py         Retrieval evaluation metrics and report
+  services/             Documents, ingestion, indexing, retrieval, export, analytics
+  adapters/             Extractors, chunker, embedder, vector store, reranker
   ui/                   Theme, CSS and reusable components
   utils/                Logging with content redaction
 tests/                  unit, integration, e2e (Streamlit AppTest)
-docs/                   Architecture notes and screenshots
+eval/                   Evaluation corpus (fictional documents) and questions
+scripts/                Model check and retrieval evaluation
+docs/                   Architecture notes, evaluation report, screenshots
 ```
 
 ## Privacy and security
 
 - API keys live only in `.env`, which Git ignores. `.env.example` holds placeholders.
 - Runtime data (`data/`: database, vectors, uploaded files) is never committed.
-- Logs record ids, counts and timings, never document text.
+- Logs record ids, counts and timings, never document text or search queries.
+- Search exports guard against spreadsheet formula injection.
 - This is a single-user local application. It does not claim enterprise-grade security.
 
 ## Roadmap

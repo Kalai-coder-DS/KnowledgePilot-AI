@@ -1,5 +1,6 @@
 import streamlit as st
 
+from knowledgepilot.services.retrieval import STRATEGY_LABELS
 from knowledgepilot.ui.components import explainer
 from knowledgepilot.ui.state import db, settings, vector_store
 
@@ -26,7 +27,8 @@ if not s.llm_key_configured():
 
 st.subheader("Retrieval defaults")
 st.caption(
-    "Starting values. They are evaluated in Phase 6 and can be changed here in later phases."
+    "Starting values from your .env file. Measure them on the evaluation set with "
+    "`python scripts/evaluate_retrieval.py` (results go to docs/evaluation.md)."
 )
 st.table(
     {
@@ -36,7 +38,10 @@ st.table(
             "Candidates retrieved",
             "Passages sent (top-K)",
             "Similarity threshold",
+            "Search method",
+            "MMR balance (closeness vs variety)",
             "Embedding model",
+            "Reranking model (optional)",
         ],
         "Value": [
             f"{s.chunk_size} characters",
@@ -44,7 +49,10 @@ st.table(
             str(s.retrieval_candidates),
             str(s.top_k),
             f"{s.similarity_threshold:.2f}",
+            STRATEGY_LABELS[s.retrieval_strategy],
+            f"{s.mmr_lambda:.2f}",
             s.embedding_model,
+            s.reranker_model,
         ],
     }
 )
