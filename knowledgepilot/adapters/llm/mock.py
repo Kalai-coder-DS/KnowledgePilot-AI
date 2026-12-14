@@ -39,6 +39,10 @@ class MockProvider:
     def generate(self, system: str, prompt: str) -> str:
         if "suggest comparison topics" in system.lower():
             return self._topics(prompt)
+        if "Partial summaries" in prompt:
+            return self._combine(prompt)
+        if re.search(r"^\[p\d+\]$", prompt, re.M):
+            return self._summary(prompt)
         if "## Topic:" in prompt:
             return self._comparison(prompt)
         if REWRITE_MARKER in prompt:
@@ -87,6 +91,29 @@ class MockProvider:
             )
         overview = topics[0]["summary"] if topics else ""
         return json.dumps({"overview": overview, "topics": topics})
+
+    def _summary(self, prompt: str) -> str:
+        pages = re.findall(r"^\[p(\d+)\]\n(.*?)(?=^\[p\d+\]$|\Z)", prompt, re.M | re.S)
+        points = [
+            {"text": self._first_sentence(t), "pages": [int(n)]} for n, t in pages if t.strip()
+        ]
+        topics = [
+            {"text": " ".join(t.split()[:3]), "pages": [int(n)]} for n, t in pages[:4] if t.strip()
+        ]
+        return json.dumps(
+            {"summary": points[:2], "key_points": points[:8], "topics": topics, "key_terms": []}
+        )
+
+    def _combine(self, prompt: str) -> str:
+        merged: dict[str, list] = {"summary": [], "key_points": [], "topics": [], "key_terms": []}
+        for line in prompt.splitlines():
+            if line.startswith("{"):
+                data = json.loads(line)
+                for key, items in merged.items():
+                    items.extend(data.get(key, []))
+        merged["summary"] = merged["summary"][:3]
+        merged["key_points"] = merged["key_points"][:10]
+        return json.dumps(merged)
 
     def stream(self, system: str, prompt: str) -> Iterator[str]:
         text = self.generate(system, prompt)

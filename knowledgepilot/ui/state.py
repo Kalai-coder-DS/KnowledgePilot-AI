@@ -105,6 +105,19 @@ def comparisons():
     return ComparisonService(db(), retrieval(), provider, get_settings())
 
 
+def summaries():
+    """Summary service. Saved summaries stay readable without an AI key."""
+    from knowledgepilot.adapters.llm import LLMError
+    from knowledgepilot.services.summaries import SummaryService
+
+    try:
+        provider = llm()
+    except LLMError:
+        provider = None
+    pause = 0.0 if provider is None or provider.name == "mock" else 2.0
+    return SummaryService(db(), provider, get_settings(), pause_s=pause)
+
+
 @st.cache_resource(show_spinner=False)
 def _worker(db_path: str):
     """One background worker per app process. Recovers interrupted jobs on start."""

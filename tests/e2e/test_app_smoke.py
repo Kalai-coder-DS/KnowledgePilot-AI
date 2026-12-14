@@ -133,3 +133,14 @@ def test_compare_page_shows_wording_changes(monkeypatch):
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
     assert '<del class="kp-del">20</del>' in html and '<ins class="kp-ins">24</ins>' in html
+
+
+def test_summaries_page_creates_a_summary(monkeypatch):
+    _index_policy()
+    monkeypatch.chdir(ROOT)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    at.switch_page("views/summaries.py").run()
+    next(b for b in at.button if b.label == "Summarise").click().run()
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown)
+    assert "Employees receive 24 days of annual leave." in text and "p. 1" in text

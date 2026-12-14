@@ -7,13 +7,12 @@ KnowledgePilot AI lets you upload PDF, DOCX and TXT documents, ask questions in 
 language, and get answers that cite the exact document and page they came from. When your
 documents do not contain the answer, it says so instead of guessing.
 
-> **Status: Phase 8 of 15 (document comparison).** Ask questions and get answers written
-> by Google Gemini from your own documents only, with a citation after each statement.
-> Compare documents topic by topic, and see every changed sentence between two versions
-> of a document. Pages for later phases show a clear "arrives in Phase N" notice; nothing
-> is simulated.
+> **Status: Phase 9 of 15 (summaries, key points and topics).** Ask questions with cited
+> answers from Google Gemini, compare documents, and summarise a document or a page range
+> with key points, topics and key terms tied to their pages. Pages for later phases show a
+> clear "arrives in Phase N" notice; nothing is simulated.
 
-![Wording changes](docs/screenshots/phase8-wording-changes.png)
+![Summaries](docs/screenshots/phase9-summaries.png)
 
 ## Features so far
 
@@ -42,6 +41,11 @@ documents do not contain the answer, it says so instead of guessing.
   is fast. Deleting a document removes its vectors and unused cache entries.
 - **Model changes are safe**: documents indexed with a different model are re-indexed
   automatically.
+- **Summaries** (short, medium or detailed) of a whole document or a page range, with an
+  optional focus such as "risks". Key points, topics and key terms each show the pages
+  they come from; page numbers not in the text sent to the AI are removed by code. Long
+  documents are summarised in parts and then combined. Summaries are saved and reused
+  until the document is reprocessed, and export as Markdown.
 - **Document comparison** (2 to 4 documents): topic by topic, with passages retrieved
   from each document separately. Each topic is marked Same, Different details, Conflict,
   Only some documents or Not covered, and a statement about one document may only cite
