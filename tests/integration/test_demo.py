@@ -105,3 +105,22 @@ def test_no_secrets_file_changes_nothing():
 
     env: dict = {}
     assert copy_secrets_to_env({}, env) is False and env == {}
+
+
+def test_secrets_edited_while_running_refresh_settings(monkeypatch):
+    """Streamlit puts secrets into the environment itself; settings cached before the
+    secrets were saved must still be refreshed (bug seen on Streamlit Cloud)."""
+    import knowledgepilot.ui.state as state
+
+    monkeypatch.delenv("KP_DAILY_AI_LIMIT", raising=False)
+    monkeypatch.setattr(state, "_read_streamlit_secrets", lambda: {})
+    get_settings.cache_clear()
+    state.apply_streamlit_secrets()
+    assert get_settings().daily_ai_limit == 0  # cached without secrets
+
+    monkeypatch.setenv("KP_DAILY_AI_LIMIT", "40")  # what Streamlit does on save
+    monkeypatch.setattr(state, "_read_streamlit_secrets", lambda: {"KP_DAILY_AI_LIMIT": "40"})
+    state.apply_streamlit_secrets()
+    assert get_settings().daily_ai_limit == 40
+    monkeypatch.delenv("KP_DAILY_AI_LIMIT")
+    get_settings.cache_clear()

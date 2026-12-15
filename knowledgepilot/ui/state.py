@@ -38,13 +38,25 @@ def copy_secrets_to_env(items: dict, environ: dict | None = None) -> bool:
     return changed
 
 
+_applied_secrets: tuple | None = None
+
+
 def apply_streamlit_secrets() -> None:
     """On Streamlit Community Cloud, settings and the API key are pasted as "Secrets".
 
     Copies them into the environment so the same settings code works locally (.env)
-    and in the cloud. Values are never logged or shown.
+    and in the cloud. Streamlit may already have put them in the environment itself,
+    and it reloads them when they are edited while the app runs, so cached settings
+    are refreshed whenever the secrets change. Values are never logged or shown.
     """
-    if copy_secrets_to_env(_read_streamlit_secrets()):
+    global _applied_secrets
+    items = _read_streamlit_secrets()
+    copied = copy_secrets_to_env(items)
+    fingerprint = tuple(
+        sorted((k, str(v)) for k, v in items.items() if isinstance(v, (str, int, float, bool)))
+    )
+    if copied or fingerprint != _applied_secrets:
+        _applied_secrets = fingerprint
         get_settings.cache_clear()
 
 
