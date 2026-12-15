@@ -118,6 +118,12 @@ def summaries():
     return SummaryService(db(), provider, get_settings(), pause_s=pause)
 
 
+def reports():
+    from knowledgepilot.services.reports import ReportService
+
+    return ReportService(db())
+
+
 @st.cache_resource(show_spinner=False)
 def _worker(db_path: str):
     """One background worker per app process. Recovers interrupted jobs on start."""

@@ -7,12 +7,12 @@ KnowledgePilot AI lets you upload PDF, DOCX and TXT documents, ask questions in 
 language, and get answers that cite the exact document and page they came from. When your
 documents do not contain the answer, it says so instead of guessing.
 
-> **Status: Phase 9 of 15 (summaries, key points and topics).** Ask questions with cited
-> answers from Google Gemini, compare documents, and summarise a document or a page range
-> with key points, topics and key terms tied to their pages. Pages for later phases show a
-> clear "arrives in Phase N" notice; nothing is simulated.
+> **Status: Phase 10 of 15 (reports and exports).** Ask questions with cited answers from
+> Google Gemini, compare documents, summarise them, and export saved results as a PDF,
+> Word or Markdown report with sources included. Pages for later phases show a clear
+> "arrives in Phase N" notice; nothing is simulated.
 
-![Summaries](docs/screenshots/phase9-summaries.png)
+![Reports](docs/screenshots/phase10-reports.png)
 
 ## Features so far
 
@@ -41,6 +41,10 @@ documents do not contain the answer, it says so instead of guessing.
   is fast. Deleting a document removes its vectors and unused cache entries.
 - **Model changes are safe**: documents indexed with a different model are re-indexed
   automatically.
+- **Reports**: combine saved conversations, summaries and comparisons with your own
+  notes, and download them as PDF (Unicode font, page numbers), Word (DOCX) or Markdown.
+  Every answer and comparison keeps its citations and quoted source passages. Reports
+  only contain saved results; nothing new is generated.
 - **Summaries** (short, medium or detailed) of a whole document or a page range, with an
   optional focus such as "risks". Key points, topics and key terms each show the pages
   they come from; page numbers not in the text sent to the AI are removed by code. Long

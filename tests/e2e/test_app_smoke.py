@@ -144,3 +144,19 @@ def test_summaries_page_creates_a_summary(monkeypatch):
     assert not at.exception
     text = " ".join(m.value for m in at.markdown)
     assert "Employees receive 24 days of annual leave." in text and "p. 1" in text
+
+
+def test_reports_page_builds_downloads(monkeypatch):
+    _index_policy()
+    monkeypatch.chdir(ROOT)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    at.switch_page("views/summaries.py").run()
+    next(b for b in at.button if b.label == "Summarise").click().run()
+    at.switch_page("views/reports.py").run()
+    assert not at.exception
+    at.multiselect[0].set_value([at.multiselect[0].options[0]]).run()
+    at.text_area[0].input("Purpose of this report.")
+    next(b for b in at.button if b.label == "Build report").click().run()
+    assert not at.exception
+    assert any("Report ready" in s.value for s in at.success)
+    assert "Purpose of this report." in " ".join(m.value for m in at.markdown)
