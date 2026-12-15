@@ -11,6 +11,43 @@ from knowledgepilot.db import init_db
 from knowledgepilot.utils.logging import setup_logging
 
 
+def _read_streamlit_secrets() -> dict:
+    """Top-level Streamlit secrets as a dict, or {} when there is no secrets file."""
+    try:
+        if not st.secrets.load_if_toml_exists():
+            return {}
+        return dict(st.secrets)
+    except Exception:
+        return {}
+
+
+def copy_secrets_to_env(items: dict, environ: dict | None = None) -> bool:
+    """Copy top-level text secrets (GEMINI_API_KEY, KP_*) into the environment.
+
+    Keys already set in the environment win. Nested tables and lower-case keys are
+    ignored. Booleans become "true"/"false". Returns True when anything was copied.
+    """
+    import os
+
+    env = os.environ if environ is None else environ
+    changed = False
+    for key, value in items.items():
+        if isinstance(value, (str, int, float, bool)) and key.isupper() and key not in env:
+            env[key] = str(value).lower() if isinstance(value, bool) else str(value)
+            changed = True
+    return changed
+
+
+def apply_streamlit_secrets() -> None:
+    """On Streamlit Community Cloud, settings and the API key are pasted as "Secrets".
+
+    Copies them into the environment so the same settings code works locally (.env)
+    and in the cloud. Values are never logged or shown.
+    """
+    if copy_secrets_to_env(_read_streamlit_secrets()):
+        get_settings.cache_clear()
+
+
 @st.cache_resource(show_spinner=False)
 def _connection(db_path: str) -> sqlite3.Connection:
     from pathlib import Path
@@ -81,10 +118,37 @@ def retrieval():
 
 
 def llm():
-    """The configured provider. Raises LLMError (e.g. MISSING_KEY) with a plain message."""
+    """The configured provider. Raises LLMError (e.g. MISSING_KEY) with a plain message.
+
+    With KP_DAILY_AI_LIMIT set, every call is counted and refused once today's limit is
+    reached, so a public demo cannot use up the owner's quota.
+    """
     from knowledgepilot.adapters.llm import create_provider
 
-    return create_provider(get_settings())
+    s = get_settings()
+    provider = create_provider(s)
+    if s.daily_ai_limit > 0:
+        from knowledgepilot.services.demo import DailyLimitedProvider
+
+        provider = DailyLimitedProvider(provider, db(), s.daily_ai_limit)
+    return provider
+
+
+@st.cache_resource(show_spinner=False)
+def _seeded(db_path: str) -> int:
+    """Adds the sample documents once per server process (only if the library is empty)."""
+    from knowledgepilot.services.demo import seed_samples
+
+    added = seed_samples(db(), documents())
+    if added:
+        worker().notify()
+    return added
+
+
+def seed_if_enabled() -> None:
+    s = get_settings()
+    if s.seed_samples:
+        _seeded(str(s.db_path))
 
 
 def answers():

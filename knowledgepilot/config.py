@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     # LLM
     llm_provider: LLMProviderName = Field("gemini", alias="KP_LLM_PROVIDER")
     llm_model: str = Field("gemini-3.8-flash", alias="KP_LLM_MODEL")
+    # Comma-separated backup models, tried in order when the main one is busy or out of quota.
+    llm_fallback_models: str = Field(
+        "gemini-3.6-flash,gemini-3.5-flash", alias="KP_LLM_FALLBACK_MODELS"
+    )
     llm_timeout_s: int = Field(60, ge=5, le=600, alias="KP_LLM_TIMEOUT_S")
     gemini_api_key: SecretStr | None = Field(None, alias="GEMINI_API_KEY")
     anthropic_api_key: SecretStr | None = Field(None, alias="ANTHROPIC_API_KEY")
@@ -62,6 +66,12 @@ class Settings(BaseSettings):
     conversation_turns: int = Field(3, ge=0, le=6, alias="KP_CONVERSATION_TURNS")
     max_context_chars: int = Field(12000, ge=2000, le=60000, alias="KP_MAX_CONTEXT_CHARS")
 
+    # Public demo safeguards (see docs/deployment.md). All off by default.
+    demo_mode: bool = Field(False, alias="KP_DEMO_MODE")
+    access_code: SecretStr | None = Field(None, alias="KP_ACCESS_CODE")
+    daily_ai_limit: int = Field(0, ge=0, le=100_000, alias="KP_DAILY_AI_LIMIT")
+    seed_samples: bool = Field(False, alias="KP_SEED_SAMPLES")
+
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = Field("INFO", alias="KP_LOG_LEVEL")
 
     @model_validator(mode="after")
@@ -88,6 +98,10 @@ class Settings(BaseSettings):
     @property
     def max_file_bytes(self) -> int:
         return self.max_file_mb * 1024 * 1024
+
+    @property
+    def fallback_models(self) -> tuple[str, ...]:
+        return tuple(m.strip() for m in self.llm_fallback_models.split(",") if m.strip())
 
     def llm_key_configured(self) -> bool:
         """True when the selected provider has a non-empty key (or needs none)."""

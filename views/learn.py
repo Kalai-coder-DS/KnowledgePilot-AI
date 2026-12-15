@@ -1,8 +1,11 @@
 import streamlit as st
 
-from knowledgepilot.ui.components import card, explainer
+from knowledgepilot.ui.components import card, explainer, page_header
 
-st.title("Learn")
+page_header(
+    "Learn",
+    "How KnowledgePilot turns your files into cited answers, in plain language.",
+)
 explainer(
     what="Explains how KnowledgePilot AI works, in plain language.",
     why="You do not need any AI background to use the app well.",

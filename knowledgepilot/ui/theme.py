@@ -38,9 +38,9 @@ PALETTES: dict[str, dict[str, str]] = {
         "teal-mid": "#B66C43",
         "teal-deep": "#DDE5DC",
         "text": "#26332E",
-        "text-2": "#68766E",
-        "success": "#2F7D57",
-        "warning": "#B66C43",
+        "text-2": "#5B6961",
+        "success": "#2A714E",
+        "warning": "#9A5530",
         "danger": "#B42318",
     },
 }
@@ -62,13 +62,68 @@ def _variables_css(colors: dict[str, str]) -> str:
 
 
 def _light_overrides() -> str:
-    # Streamlit's base theme is dark (config.toml); these rules re-colour core elements.
+    # Streamlit's base theme is dark (config.toml), so its widgets keep dark surfaces.
+    # In light mode these rules re-colour text AND the widget surfaces, so text is never
+    # dark-on-dark. (Interactive tables draw on a canvas and keep Streamlit's colours.)
     c = PALETTES["light"]
+    field = (
+        '[data-testid="stTextInputRootElement"], [data-testid="stTextAreaRootElement"],'
+        ' [data-testid="stSelectbox"] div[aria-haspopup], [data-testid="stSelectbox"] > div > div,'
+        ' [data-testid="stMultiSelect"] > div > div, [data-testid="stChatInput"],'
+        ' [data-testid="stChatInputTextArea"], [data-testid="stChatInput"] > div,'
+        ' [data-testid="stFileUploaderDropzone"],'
+        " .stNumberInput input, .stDateInput input"
+    )
+    buttons = (
+        '[data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-secondaryFormSubmit"],'
+        ' [data-testid^="stBaseButton-pills"], [data-testid^="stBaseButton-segmented_control"],'
+        ' [data-testid="stDownloadButton"] button:not([kind="primary"]),'
+        ' [data-testid="stPageLink-NavLink"], [data-testid="stButtonGroup"] button'
+    )
     return f"""
-    .stApp, .stApp p, .stApp span, .stApp label, .stApp li, .stApp h1, .stApp h2, .stApp h3
+    .stApp, .stApp p, .stApp span, .stApp label, .stApp li, .stApp h1, .stApp h2, .stApp h3,
+    .stApp h4, .stApp input, .stApp textarea, .stApp summary
     {{ color: {c["text"]}; }}
     section[data-testid="stSidebar"] * {{ color: {c["text"]}; }}
+    section[data-testid="stSidebar"] small {{ color: {c["text-2"]}; }}
     .stApp header {{ background: transparent; }}
+    {field} {{ background-color: {c["panel"]} !important; color: {c["text"]} !important;
+      border-color: {c["border"]} !important; }}
+    {field} * {{ background-color: transparent; color: {c["text"]}; }}
+    .stApp input::placeholder, .stApp textarea::placeholder {{ color: {c["text-2"]} !important; }}
+    {buttons} {{ background-color: {c["panel"]} !important; border: 1px solid {c["border"]}
+      !important; }}
+    {buttons} * {{ color: {c["text"]} !important; }}
+    [data-testid^="stBaseButton-"][kind$="Active"],
+    [data-testid^="stBaseButton-"][aria-checked="true"],
+    [data-testid^="stBaseButton-"][aria-pressed="true"],
+    [data-testid="stButtonGroup"] button[aria-checked="true"],
+    [data-testid="stButtonGroup"] button[data-selected]
+    {{ border-color: {c["accent"]} !important; background-color: {c["teal-deep"]} !important; }}
+    [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"],
+    [data-testid="stChatInputSubmitButton"]
+    {{ background-color: {c["accent"]} !important; border-color: {c["accent"]} !important; }}
+    [data-testid="stBaseButton-primary"] *, [data-testid="stBaseButton-primaryFormSubmit"] *,
+    [data-testid="stChatInputSubmitButton"] * {{ color: {c["on-accent"]} !important; }}
+    [data-testid="stAlertContainer"] {{ background-color: {c["panel"]} !important;
+      border: 1px solid {c["border"]}; border-left: 4px solid {c["accent"]}; }}
+    [data-testid="stAlertContainer"] * {{ color: {c["text"]} !important; }}
+    [data-testid="stBottom"], [data-testid="stBottom"] > div,
+    [data-testid="stBottomBlockContainer"] {{ background: {c["bg"]} !important; }}
+    [data-testid="stExpander"] details, [data-testid="stForm"]
+    {{ background-color: {c["panel"]}; border-color: {c["border"]}; }}
+    [data-testid="stTab"] p {{ color: {c["text-2"]}; }}
+    [data-testid="stTab"][aria-selected="true"] p {{ color: {c["accent"]}; }}
+    div[data-baseweb="popover"] *, ul[role="listbox"], ul[role="listbox"] li
+    {{ background-color: {c["panel"]} !important; color: {c["text"]} !important; }}
+    ul[role="listbox"] li:hover, ul[role="listbox"] li[aria-selected="true"]
+    {{ background-color: {c["teal-deep"]} !important; }}
+    [data-testid="stMultiSelectTagsContainer"] span[data-baseweb="tag"],
+    [data-testid="stMultiSelect"] span[role="button"]
+    {{ background-color: {c["accent"]} !important; }}
+    [data-testid="stMultiSelect"] span[data-baseweb="tag"] *
+    {{ color: {c["on-accent"]} !important; }}
+    .stApp code {{ background-color: {c["bg-glow"]}; color: {c["accent"]}; }}
     """
 
 

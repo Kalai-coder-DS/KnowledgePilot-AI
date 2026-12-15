@@ -15,7 +15,12 @@ def create_provider(settings: Settings) -> LLMProvider:
         from knowledgepilot.adapters.llm.gemini import GeminiProvider
 
         key = settings.gemini_api_key.get_secret_value() if settings.gemini_api_key else ""
-        return GeminiProvider(key, settings.llm_model, settings.llm_timeout_s)
+        return GeminiProvider(
+            key,
+            settings.llm_model,
+            settings.llm_timeout_s,
+            fallback_models=settings.fallback_models,
+        )
     raise LLMError(
         "NOT_AVAILABLE",
         f"The '{settings.llm_provider}' provider is not included in this version. "

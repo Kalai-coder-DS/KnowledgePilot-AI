@@ -12,11 +12,21 @@ from knowledgepilot.services.comparison import (
     parse_topics,
     to_markdown,
 )
-from knowledgepilot.ui.components import compact, empty_state, explainer, highlight_html, md_cited
+from knowledgepilot.ui.components import (
+    compact,
+    empty_state,
+    explainer,
+    highlight_html,
+    md_cited,
+    page_header,
+)
 from knowledgepilot.ui.preview import source_dialog
 from knowledgepilot.ui.state import comparisons, documents, settings
 
-st.title("Compare")
+page_header(
+    "Compare",
+    "See how 2 to 4 documents agree, differ or conflict, topic by topic.",
+)
 explainer(
     what="Compares 2 to 4 documents topic by topic, and shows exact wording changes between "
     "two versions of a document.",

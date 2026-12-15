@@ -19,6 +19,8 @@ from knowledgepilot.config import get_settings  # noqa: E402
 def main() -> int:
     settings = get_settings()
     print(f"Provider: {settings.llm_provider}, model: {settings.llm_model}")
+    if settings.fallback_models:
+        print(f"Backup models: {', '.join(settings.fallback_models)}")
     try:
         provider = create_provider(settings)
         started = time.perf_counter()
@@ -26,7 +28,9 @@ def main() -> int:
     except LLMError as exc:
         print(f"FAILED ({exc.code}): {exc.message}")
         return 1
-    print(f"OK in {time.perf_counter() - started:.1f}s: {' '.join(reply.split())[:120]}")
+    used = getattr(provider, "last_model", None) or getattr(provider, "model", settings.llm_model)
+    elapsed = time.perf_counter() - started
+    print(f"OK in {elapsed:.1f}s using {used}: {' '.join(reply.split())[:100]}")
     return 0
 
 

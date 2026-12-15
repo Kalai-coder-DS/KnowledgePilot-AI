@@ -2,10 +2,13 @@ from html import escape
 
 import streamlit as st
 
-from knowledgepilot.ui.components import explainer
+from knowledgepilot.ui.components import explainer, page_header
 from knowledgepilot.ui.state import documents, settings, worker
 
-st.title("Upload")
+page_header(
+    "Upload",
+    "Add PDF, Word or text files. They are checked, stored and indexed on this computer.",
+)
 explainer(
     what="Adds PDF, DOCX and TXT files to your document library.",
     why="Documents must be in your library before you can search them or ask questions.",

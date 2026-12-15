@@ -11,12 +11,16 @@ from knowledgepilot.ui.components import (
     explainer,
     highlight_html,
     md_cited,
+    page_header,
     query_terms,
 )
 from knowledgepilot.ui.preview import source_dialog
 from knowledgepilot.ui.state import answers, db, documents, retrieval, settings
 
-st.title("Ask")
+page_header(
+    "Ask",
+    "Ask questions in plain language and get answers that cite the exact pages they come from.",
+)
 explainer(
     what="Answers your questions using only passages found in your documents, and shows "
     "the exact document and page behind every statement.",
@@ -233,12 +237,33 @@ for m in history:
         else:
             show_answer(m, last_question)
 
-if not history:
-    st.caption("Try: 'What does the policy say about remote work?' or 'Summarise the key dates.'")
+EXAMPLES = [
+    "What are the main points of these documents?",
+    "What dates, deadlines or time limits are mentioned?",
+    "Which terms are defined, and what do they mean?",
+    "What risks or limitations are described?",
+]
+
+
+def _pick_example() -> None:
+    picked = st.session_state.get("kp_example")
+    if picked:
+        st.session_state.kp_pending_question = picked
+    st.session_state.kp_example = None  # clear the chip so it can be picked again
+
+
+if not history and provider_error is None:
+    st.pills(
+        "Not sure where to start? Pick a question:",
+        EXAMPLES,
+        key="kp_example",
+        on_change=_pick_example,
+    )
 
 question = st.chat_input(
     "Ask a question about your documents", disabled=provider_error is not None, max_chars=1000
 )
+question = question or st.session_state.pop("kp_pending_question", None)
 if question:
     with st.chat_message("user", avatar=":material/person:"):
         st.markdown(question.replace("$", "\\$"))

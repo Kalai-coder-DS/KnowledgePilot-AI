@@ -1,8 +1,10 @@
-# KnowledgePilot AI runtime dependencies (Python 3.11, Windows/macOS/Linux)
-# Install the CPU-only PyTorch build first (much smaller, no GPU needed):
-#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
-# then:
+# KnowledgePilot AI runtime dependencies (Python 3.11 or 3.12, Windows/macOS/Linux)
 #   pip install -r requirements.txt
+# PyTorch comes from its CPU-only index: about 200 MB instead of several GB, and small
+# enough for Streamlit Community Cloud's memory limit. No GPU is needed.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu ; sys_platform != "darwin"
+torch==2.15.0 ; sys_platform == "darwin"
 
 # Interface and configuration
 streamlit==1.68.0

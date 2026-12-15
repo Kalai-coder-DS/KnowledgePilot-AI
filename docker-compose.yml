@@ -1,0 +1,18 @@
+# Local or server run:  docker compose up --build   then open http://localhost:8501
+# Settings and the API key come from your .env file (never copied into the image).
+services:
+  knowledgepilot:
+    build: .
+    image: knowledgepilot-ai:latest
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      KP_DATA_DIR: /app/data
+    volumes:
+      - kp-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  kp-data:

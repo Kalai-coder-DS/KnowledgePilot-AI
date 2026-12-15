@@ -4,11 +4,14 @@ import streamlit as st
 
 from knowledgepilot.adapters.llm import LLMError
 from knowledgepilot.services.summaries import LENGTHS, Item, Summary, to_markdown
-from knowledgepilot.ui.components import empty_state, explainer
+from knowledgepilot.ui.components import empty_state, explainer, page_header
 from knowledgepilot.ui.preview import source_dialog
 from knowledgepilot.ui.state import documents, summaries
 
-st.title("Summaries")
+page_header(
+    "Summaries",
+    "Short, medium or detailed summaries of a document, with page references.",
+)
 explainer(
     what="Summarises a document, or a range of its pages, and lists its key points, main "
     "topics and key terms. Every item shows the pages it comes from.",
@@ -124,80 +127,96 @@ saved = svc.list_saved()
 tab_new, tab_saved = st.tabs(["Summarise", f"Saved summaries ({len(saved)})"])
 
 with tab_new:
-    doc_id = st.selectbox(
-        "Document", list(by_id), format_func=lambda d: by_id[d].label, key="kp_sum_doc"
-    )
-    doc = by_id[doc_id]
-    unit = doc.page_word
-    total = max(1, doc.page_count or 1)
-    o1, o2 = st.columns([1, 2])
-    length = o1.segmented_control(
-        "Length", list(LENGTHS), default="medium", format_func=str.title, key="kp_sum_len"
-    )
-    if total > 1:
-        first, last = o2.slider(
-            f"{unit.title()}s", 1, total, (1, total), key=f"kp_sum_range_{doc_id}"
-        )
-    else:
-        first, last = 1, 1
-        o2.caption(f"This document has one {unit}.")
-    focus = st.text_input(
-        "Focus (optional)",
-        placeholder="e.g. risks, deadlines, eligibility rules",
-        max_chars=200,
-        key="kp_sum_focus",
-    )
-
-    length = length or "medium"
-    existing = svc.cached(doc_id, length, first, last, focus)
-    if svc.provider is None:
-        st.warning(
-            "An AI key is needed for new summaries. Add GEMINI_API_KEY to .env and restart. "
-            "Saved summaries still open.",
-            icon=":material/key:",
-        )
-    b1, b2, _ = st.columns([1, 1, 2])
-    label = "Show saved summary" if existing else "Summarise"
-    go = b1.button(
-        label,
-        type="primary",
-        icon=":material/summarize:",
-        width="stretch",
-        disabled=existing is None and svc.provider is None,
-    )
-    redo = existing is not None and b2.button(
-        "Regenerate", icon=":material/refresh:", width="stretch", disabled=svc.provider is None
-    )
-    if existing and not (go or redo):
-        st.caption(f"A saved summary with these settings exists (created {existing.created_at}).")
-
-    if go and existing:
-        st.session_state.kp_sum = existing.id
-    elif go or redo:
-        bar = st.progress(0.0, text="Reading the document...")
-
-        def report(i: int, n: int) -> None:
-            text = "Combining the parts..." if i == n and n > 1 else f"Summarising part {i} of {n}"
-            bar.progress(min(0.95, i / (n + 1)), text=text)
-
-        try:
-            result = svc.summarize(doc_id, length, first, last, focus, progress=report)
-            st.session_state.kp_sum = result.id
-            st.rerun()
-        except LLMError as exc:
-            bar.empty()
-            st.error(exc.message, icon=":material/error:")
-        except ValueError as exc:
-            bar.empty()
-            st.warning(str(exc))
-        except Exception:
-            bar.empty()
-            st.error("The file could not be read for summarising. It may have been moved.")
-
-    current = svc.get(st.session_state["kp_sum"]) if st.session_state.get("kp_sum") else None
+    shown_id = st.session_state.get("kp_sum")
+    current = svc.get(shown_id) if shown_id else None
+    # A finished summary is shown first, with the settings folded away below it, so the
+    # result is in view instead of under the form.
     if current:
-        st.divider()
+        if st.session_state.pop("kp_sum_ready", False):
+            st.toast("Summary ready", icon=":material/check_circle:")
         show_summary(current, "new")
+        st.write("")
+    with st.expander(
+        "Summarise another document or other pages" if current else "Summary settings",
+        icon=":material/tune:",
+        expanded=current is None,
+    ):
+        doc_id = st.selectbox(
+            "Document", list(by_id), format_func=lambda d: by_id[d].label, key="kp_sum_doc"
+        )
+        doc = by_id[doc_id]
+        unit = doc.page_word
+        total = max(1, doc.page_count or 1)
+        o1, o2 = st.columns([1, 2])
+        length = o1.segmented_control(
+            "Length", list(LENGTHS), default="medium", format_func=str.title, key="kp_sum_len"
+        )
+        if total > 1:
+            first, last = o2.slider(
+                f"{unit.title()}s", 1, total, (1, total), key=f"kp_sum_range_{doc_id}"
+            )
+        else:
+            first, last = 1, 1
+            o2.caption(f"This document has one {unit}.")
+        focus = st.text_input(
+            "Focus (optional)",
+            placeholder="e.g. risks, deadlines, eligibility rules",
+            max_chars=200,
+            key="kp_sum_focus",
+        )
+
+        length = length or "medium"
+        existing = svc.cached(doc_id, length, first, last, focus)
+        if svc.provider is None:
+            st.warning(
+                "An AI key is needed for new summaries. Add GEMINI_API_KEY to .env and restart. "
+                "Saved summaries still open.",
+                icon=":material/key:",
+            )
+        b1, b2, _ = st.columns([1, 1, 2])
+        label = "Show saved summary" if existing else "Summarise"
+        go = b1.button(
+            label,
+            type="primary",
+            icon=":material/summarize:",
+            width="stretch",
+            disabled=existing is None and svc.provider is None,
+        )
+        redo = existing is not None and b2.button(
+            "Regenerate", icon=":material/refresh:", width="stretch", disabled=svc.provider is None
+        )
+        if existing and not (go or redo):
+            st.caption(
+                f"A saved summary with these settings exists (created {existing.created_at})."
+            )
+
+        if go and existing:
+            st.session_state.kp_sum = existing.id
+            st.rerun()  # show it above the settings, which then fold away
+        elif go or redo:
+            bar = st.progress(0.0, text="Reading the document...")
+
+            def report(i: int, n: int) -> None:
+                text = (
+                    "Combining the parts..." if i == n and n > 1 else f"Summarising part {i} of {n}"
+                )
+                bar.progress(min(0.95, i / (n + 1)), text=text)
+
+            try:
+                result = svc.summarize(doc_id, length, first, last, focus, progress=report)
+                st.session_state.kp_sum = result.id
+                st.session_state.kp_sum_ready = True
+                st.rerun()
+            except LLMError as exc:
+                bar.empty()
+                st.error(exc.message, icon=":material/error:")
+            except ValueError as exc:
+                bar.empty()
+                st.warning(str(exc))
+            except Exception:
+                bar.empty()
+                st.error("The file could not be read for summarising. It may have been moved.")
+
 
 with tab_saved:
     if not saved:

@@ -347,7 +347,11 @@ class AnswerService:
                 flags.append("no_citations")
             sources = prepared.context
         latency = int((time.perf_counter() - prepared.started) * 1000)
-        model = self.provider.model if prepared.needs_model else None
+        model = (
+            getattr(self.provider, "last_model", None) or self.provider.model
+            if prepared.needs_model
+            else None
+        )
         rewritten = prepared.search_query if prepared.search_query != prepared.question else None
 
         with transaction(self.conn):

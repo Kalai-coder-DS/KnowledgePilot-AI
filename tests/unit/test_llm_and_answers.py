@@ -155,3 +155,65 @@ def test_gemini_stream_and_empty_answer():
     with pytest.raises(LLMError) as e:
         provider_with(FakeModels([], text="  ")).generate("s", "p")
     assert e.value.code == "EMPTY"
+
+
+class ModelAwareFakes(FakeModels):
+    """Fails for chosen model names, succeeds for the rest."""
+
+    def __init__(self, failing):
+        super().__init__([])
+        self.failing = failing
+        self.seen = []
+
+    def generate_content(self, model, contents, config):
+        self.seen.append(model)
+        if model in self.failing:
+            raise self.failing[model]
+        return FakeResponse(f"from {model}")
+
+    def generate_content_stream(self, model, contents, config):
+        self.seen.append(model)
+        if model in self.failing:
+            raise self.failing[model]
+        return iter([FakeResponse(f"from {model}")])
+
+
+def fallback_provider(models, fallbacks=("backup-1", "backup-2")):
+    p = GeminiProvider("test-key", "main", attempts=2, backoff_s=0, fallback_models=fallbacks)
+    p._client = type("C", (), {"models": models})()
+    return p
+
+
+def test_gemini_falls_back_when_model_is_busy_or_out_of_quota():
+    fakes = ModelAwareFakes({"main": api_error(503), "backup-1": api_error(429)})
+    p = fallback_provider(fakes)
+    assert p.generate("s", "p") == "from backup-2"
+    assert p.last_model == "backup-2"
+    assert fakes.seen == ["main", "main", "backup-1", "backup-1", "backup-2"]
+
+
+def test_gemini_stream_falls_back_too():
+    p = fallback_provider(ModelAwareFakes({"main": api_error(404)}))
+    assert "".join(p.stream("s", "p")) == "from backup-1"
+    assert p.last_model == "backup-1"
+
+
+def test_gemini_does_not_fall_back_on_auth_errors():
+    fakes = ModelAwareFakes({"main": api_error(403)})
+    with pytest.raises(LLMError) as e:
+        fallback_provider(fakes).generate("s", "p")
+    assert e.value.code == "AUTH" and fakes.seen == ["main"]
+
+
+def test_gemini_reports_last_error_when_all_models_fail():
+    fakes = ModelAwareFakes({m: api_error(503) for m in ("main", "backup-1")})
+    with pytest.raises(LLMError) as e:
+        fallback_provider(fakes, fallbacks=("backup-1", "main")).generate("s", "p")
+    assert e.value.code == "SERVER" and "backup-1" in e.value.message
+
+
+def test_fallback_models_setting(monkeypatch):
+    from knowledgepilot.config import Settings
+
+    monkeypatch.setenv("KP_LLM_FALLBACK_MODELS", " a , ,b ")
+    assert Settings(_env_file=None).fallback_models == ("a", "b")

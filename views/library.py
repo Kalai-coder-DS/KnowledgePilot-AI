@@ -9,10 +9,14 @@ from knowledgepilot.ui.components import (
     empty_state,
     explainer,
     format_size,
+    page_header,
 )
 from knowledgepilot.ui.state import documents, ingestion, worker
 
-st.title("Library")
+page_header(
+    "Library",
+    "Browse, preview, filter and manage every document you have uploaded.",
+)
 explainer(
     what="Lists every document in your workspace with its type, status and details.",
     why="You can find documents quickly, check that they were processed, and remove ones "

@@ -84,3 +84,13 @@ def test_deleting_document_cascades(conn):
     )
     conn.execute("DELETE FROM documents WHERE id='d1'")
     assert conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0] == 0
+
+
+def test_preferences_round_trip(tmp_path):
+    from knowledgepilot.db import get_pref, init_db, set_pref
+
+    conn = init_db(tmp_path / "p.db")
+    assert get_pref(conn, "theme", "dark") == "dark"
+    set_pref(conn, "theme", "light")
+    set_pref(conn, "theme", "light")  # updating the same key twice is fine
+    assert get_pref(conn, "theme", "dark") == "light"

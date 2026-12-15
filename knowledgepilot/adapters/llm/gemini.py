@@ -2,7 +2,9 @@
 
 The API key is read from settings (``GEMINI_API_KEY`` in .env) and is never logged.
 Prompts and answers are not logged either. Rate-limit and server errors are retried
-with exponential backoff; everything else becomes an ``LLMError`` with a plain message.
+with exponential backoff. If the model stays busy, out of quota or unavailable, the
+backup models from ``KP_LLM_FALLBACK_MODELS`` are tried in order. Everything else
+becomes an ``LLMError`` with a plain message.
 """
 
 from __future__ import annotations
@@ -23,6 +25,8 @@ from knowledgepilot.adapters.llm.base import LLMError
 log = logging.getLogger("knowledgepilot.llm")
 
 _RETRYABLE = {"QUOTA", "SERVER", "NETWORK"}
+# Errors that are specific to one model, so a backup model may still work.
+_FALLBACK_ON = {"QUOTA", "SERVER", "MODEL_NOT_FOUND"}
 
 
 def _translate(exc: Exception, model: str) -> LLMError:
@@ -48,11 +52,16 @@ def _translate(exc: Exception, model: str) -> LLMError:
         if code == 429:
             return LLMError(
                 "QUOTA",
-                "Gemini's rate limit or daily quota was reached. Wait a minute and try "
-                "again, or check your limits in Google AI Studio.",
+                f"Gemini's rate limit or daily quota for '{model}' was reached. Wait a "
+                "minute and try again, add backup models to KP_LLM_FALLBACK_MODELS, or "
+                "check your limits in Google AI Studio.",
             )
         if code and code >= 500:
-            return LLMError("SERVER", "Gemini is temporarily unavailable. Please try again.")
+            return LLMError(
+                "SERVER",
+                f"Gemini's '{model}' model is temporarily unavailable (busy). Try again "
+                "shortly, or add backup models to KP_LLM_FALLBACK_MODELS in .env.",
+            )
         return LLMError("UNKNOWN", f"Gemini returned an error (code {code}).")
     name = type(exc).__name__.lower()
     if any(k in name for k in ("connect", "timeout", "network", "transport")):
@@ -77,6 +86,7 @@ class GeminiProvider:
         timeout_s: int = 60,
         attempts: int = 3,
         backoff_s: float = 2.0,
+        fallback_models: tuple[str, ...] = (),
     ) -> None:
         if not api_key.strip():
             raise LLMError(
@@ -88,6 +98,8 @@ class GeminiProvider:
         from google.genai import types
 
         self.model = model
+        self.models = tuple(dict.fromkeys([model, *(m for m in fallback_models if m)]))
+        self.last_model = model  # the model that produced the most recent reply
         self._types = types
         self._client = genai.Client(
             api_key=api_key, http_options=types.HttpOptions(timeout=timeout_s * 1000)
@@ -108,38 +120,54 @@ class GeminiProvider:
         if feedback is not None and getattr(feedback, "block_reason", None):
             raise LLMError("BLOCKED", "Gemini declined to answer this request (safety filter).")
 
+    def _with_fallback(self, attempt):
+        """Run ``attempt(model)`` on each model in turn until one succeeds."""
+        last: LLMError | None = None
+        for i, model in enumerate(self.models):
+            try:
+                result = self._retry(lambda m=model: attempt(m))()
+            except LLMError as exc:
+                if exc.code not in _FALLBACK_ON or i == len(self.models) - 1:
+                    raise
+                log.warning("model %s failed (%s); trying %s", model, exc.code, self.models[i + 1])
+                last = exc
+                continue
+            self.last_model = model
+            return result
+        raise last or LLMError("UNKNOWN", "No Gemini model is configured.")
+
     def generate(self, system: str, prompt: str) -> str:
-        def call() -> str:
+        def call(model: str) -> str:
             try:
                 response = self._client.models.generate_content(
-                    model=self.model, contents=prompt, config=self._config(system)
+                    model=model, contents=prompt, config=self._config(system)
                 )
             except Exception as exc:
-                raise _translate(exc, self.model) from exc
+                raise _translate(exc, model) from exc
             self._check_blocked(response)
             text = response.text or ""
             if not text.strip():
                 raise LLMError("EMPTY", "Gemini returned an empty answer. Please try again.")
             return text
 
-        return self._retry(call)()
+        return self._with_fallback(call)
 
     def stream(self, system: str, prompt: str) -> Iterator[str]:
-        """Yield text as it arrives. Retries only happen before the first piece of text."""
+        """Yield text as it arrives. Retries and fallbacks only happen before the first text."""
 
-        def start():
+        def start(model: str):
             try:
                 iterator = iter(
                     self._client.models.generate_content_stream(
-                        model=self.model, contents=prompt, config=self._config(system)
+                        model=model, contents=prompt, config=self._config(system)
                     )
                 )
                 first = next(iterator, None)
             except Exception as exc:
-                raise _translate(exc, self.model) from exc
+                raise _translate(exc, model) from exc
             return iterator, first
 
-        iterator, first = self._retry(start)()
+        iterator, first = self._with_fallback(start)
         produced = False
         chunks = itertools.chain([first], iterator) if first is not None else iterator
         try:
@@ -151,6 +179,6 @@ class GeminiProvider:
         except LLMError:
             raise
         except Exception as exc:
-            raise _translate(exc, self.model) from exc
+            raise _translate(exc, self.last_model) from exc
         if not produced:
             raise LLMError("EMPTY", "Gemini returned an empty answer. Please try again.")

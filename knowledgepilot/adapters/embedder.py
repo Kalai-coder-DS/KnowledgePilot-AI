@@ -54,7 +54,12 @@ class SentenceTransformerEmbedder:
 
                     torch.set_num_threads(max(1, (os.cpu_count() or 2) // 2))
                     self._model = SentenceTransformer(self.model_name, device="cpu")
-                    self._dimension = self._model.get_sentence_embedding_dimension()
+                    # Newer sentence-transformers renamed this method; support both names.
+                    get_dim = (
+                        getattr(self._model, "get_embedding_dimension", None)
+                        or self._model.get_sentence_embedding_dimension
+                    )
+                    self._dimension = get_dim()
                 except Exception as exc:
                     raise EmbeddingError(
                         "The embedding model could not be loaded. The first run downloads it "

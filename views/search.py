@@ -7,13 +7,17 @@ from knowledgepilot.ui.components import (
     empty_state,
     explainer,
     highlight_html,
+    page_header,
     query_terms,
     search_hit_html,
 )
 from knowledgepilot.ui.preview import source_dialog
 from knowledgepilot.ui.state import documents, retrieval, settings
 
-st.title("Search")
+page_header(
+    "Search",
+    "Find passages by meaning, not just matching words, without calling the AI.",
+)
 explainer(
     what="Finds the passages in your documents whose meaning is closest to your question, "
     "and shows exactly where each one comes from. It does not write an answer.",

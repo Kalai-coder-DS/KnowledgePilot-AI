@@ -2,10 +2,13 @@ import streamlit as st
 
 from knowledgepilot.adapters import exporters
 from knowledgepilot.services.reports import Choice, safe_filename
-from knowledgepilot.ui.components import empty_state, explainer
+from knowledgepilot.ui.components import empty_state, explainer, page_header
 from knowledgepilot.ui.state import reports
 
-st.title("Reports")
+page_header(
+    "Reports",
+    "Combine saved answers, summaries and comparisons into a PDF, Word or Markdown report.",
+)
 explainer(
     what="Gathers saved answers, summaries and comparisons into one report, and exports it "
     "as PDF, Word (DOCX) or Markdown.",

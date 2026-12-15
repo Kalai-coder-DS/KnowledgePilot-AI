@@ -1,5 +1,7 @@
 # KnowledgePilot AI
 
+[![CI](https://github.com/Kalai-coder-DS/KnowledgePilot-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Kalai-coder-DS/KnowledgePilot-AI/actions/workflows/ci.yml)
+
 **Intelligent Document Understanding & Research Assistant**
 *Turn Your Documents Into an Intelligent Knowledge System.*
 
@@ -7,15 +9,28 @@ KnowledgePilot AI lets you upload PDF, DOCX and TXT documents, ask questions in 
 language, and get answers that cite the exact document and page they came from. When your
 documents do not contain the answer, it says so instead of guessing.
 
-> **Status: Phase 10 of 15 (reports and exports).** Ask questions with cited answers from
-> Google Gemini, compare documents, summarise them, and export saved results as a PDF,
-> Word or Markdown report with sources included. Pages for later phases show a clear
-> "arrives in Phase N" notice; nothing is simulated.
+> **Status: Phase 14 of 15 (deployment).** Ask questions with cited answers
+> from Google Gemini, compare documents, summarise them, export reports and see real usage
+> analytics. Runs on your computer, in Docker, or as a free public demo on Streamlit
+> Community Cloud with sample documents and a daily AI limit. Nothing is simulated.
 
-![Reports](docs/screenshots/phase10-reports.png)
+![Dashboard](docs/screenshots/phase11-dashboard-top.png)
 
 ## Features so far
 
+- **Polished interface**: brand logo, a status light for the AI connection, a one-line
+  description on every page, clickable example questions, a readable light theme that
+  is remembered between visits, a phone layout where the menu folds away, visible
+  keyboard focus, and reduced motion when the operating system asks for it.
+- **Analytics dashboard**: answers given, share answered from documents, citation
+  coverage and typical response time; questions and uploads per day; the documents
+  answers rely on most; response-time and cited-passage relevance charts (with the
+  threshold marked); answers that hit a safety check; AI models used; and extraction and
+  indexing time per document. Filter by the last 7 days, 30 days or all time. Every chart
+  has a "Show data" table, and empty periods say so instead of showing placeholder data.
+- **Backup AI models**: if the main Gemini model is busy (503) or out of daily quota (429),
+  the models in `KP_LLM_FALLBACK_MODELS` are tried in order. The model that actually
+  answered is saved with each answer.
 - **Upload** several files at once, optionally into a named collection.
 - **Validation** checks each file's real contents, not just its name: wrong or spoofed
   types, empty files, oversized files, damaged or password-protected PDFs, and DOCX
@@ -135,6 +150,30 @@ scripts/                Model check and retrieval evaluation
 docs/                   Architecture notes, evaluation report, screenshots
 ```
 
+## Quality checks
+
+| Check | How | What it shows |
+|---|---|---|
+| Automated tests | `python -m pytest -q` (also on every push, see the CI badge) | 220+ unit, integration and page tests, including failure cases such as damaged files, lost connections, AI safety blocks and crashed background jobs. Line coverage is at least 90%. |
+| Lint and format | `ruff check .` and `ruff format --check .` | Consistent, readable code. |
+| Retrieval quality | `python scripts/quality_check.py` | How often the right page is in the top 5 results (Hit@5), ranking quality (MRR) and a recommended similarity threshold, measured on 60 hand-written questions over 6 fictional documents. Writes [docs/evaluation.md](docs/evaluation.md). |
+| Answer quality | `python scripts/quality_check.py --answers 12` | Whether real AI answers cite the right page, use only valid citations and refuse questions the documents don't cover. Writes [docs/answer-evaluation.md](docs/answer-evaluation.md). Uses AI quota. |
+
+`--apply` writes the recommended threshold to `.env` (only that line changes). The
+evaluation documents are fictional and indexed in a temporary folder, so your own
+documents are never touched.
+
+## Deployment
+
+| Where | How |
+|---|---|
+| Your computer | `streamlit run app.py` (see Getting started) |
+| Docker | `docker compose up -d --build`, then open http://localhost:8501 |
+| Streamlit Community Cloud | Create app from this repo, Python 3.12, paste settings as Secrets |
+
+Demo mode adds fictional sample documents, an optional access code and a daily AI
+request limit. Full steps and settings: [docs/deployment.md](docs/deployment.md).
+
 ## Privacy and security
 
 - API keys live only in `.env`, which Git ignores. `.env.example` holds placeholders.
@@ -145,6 +184,7 @@ docs/                   Architecture notes, evaluation report, screenshots
   hidden inside documents (prompt-injection guard).
 - Logs record ids, counts and timings, never document text, questions or answers.
 - Search exports guard against spreadsheet formula injection.
+- On a public demo, uploads are visible to other visitors; use fictional files there.
 - This is a single-user local application. It does not claim enterprise-grade security.
 
 ## Roadmap

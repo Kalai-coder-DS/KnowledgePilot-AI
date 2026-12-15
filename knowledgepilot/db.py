@@ -63,3 +63,18 @@ def init_db(db_path: Path) -> sqlite3.Connection:
     conn = connect(db_path)
     migrate(conn)
     return conn
+
+
+def get_pref(conn: sqlite3.Connection, key: str, default: str) -> str:
+    """Read a small UI preference (such as the theme) saved in the settings table."""
+    row = conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+    return row[0] if row else default
+
+
+def set_pref(conn: sqlite3.Connection, key: str, value: str) -> None:
+    with conn:
+        conn.execute(
+            "INSERT INTO settings (key, value) VALUES (?, ?)"
+            " ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (key, value),
+        )

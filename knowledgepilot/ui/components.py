@@ -17,6 +17,32 @@ def hero(title: str, subtitle: str) -> None:
     st.markdown(f'<div class="kp-hero-sub">{escape(subtitle)}</div>', unsafe_allow_html=True)
 
 
+def page_header(title: str, subtitle: str) -> None:
+    """Page title with a one-line description, used at the top of every page."""
+    st.title(title, anchor=False)
+    st.markdown(f'<div class="kp-hero-sub">{escape(subtitle)}</div>', unsafe_allow_html=True)
+
+
+def kv_table(rows: list[tuple[str, str]], hint: dict[str, str] | None = None) -> None:
+    """A two-column label/value table in the app's card style."""
+    hint = hint or {}
+    body = "".join(
+        f'<div class="kp-kv-row"><div class="kp-kv-key">{escape(k)}'
+        + (f'<div class="kp-kv-hint">{escape(hint[k])}</div>' if k in hint else "")
+        + f'</div><div class="kp-kv-val">{escape(v)}</div></div>'
+        for k, v in rows
+    )
+    st.markdown(f'<div class="kp-card kp-kv">{body}</div>', unsafe_allow_html=True)
+
+
+def status_line_html(label: str, detail: str, state: str) -> str:
+    """Small status row with a coloured dot and a word, so state is never colour alone."""
+    return (
+        f'<div class="kp-status"><span class="kp-dot {escape(state)}"></span>'
+        f"<span><b>{escape(label)}</b><br><small>{escape(detail)}</small></span></div>"
+    )
+
+
 def kpi_tile(value: int | str, label: str, help_text: str | None = None) -> None:
     shown = f"{value:,}" if isinstance(value, int) else str(value)
     st.markdown(
